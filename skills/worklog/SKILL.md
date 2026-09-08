@@ -48,8 +48,11 @@ metadata:
   ```
   docs/_inbox/patch/   # 패치노트 (영구 보관, 무갱신)
   docs/feature-specs/  # 현재 사양 (사이클마다 갱신)
-  backlog.md           # 미완료 작업 목록
+  docs/backlog/        # 2주 단위 날짜 파일 + pool.md (미배정)
   ```
+  백로그가 `docs/backlog/` 같은 디렉터리면 **파일명이 가장 늦은 날짜인 파일**이 이번 2주치다.
+  끝낸 항목은 거기서 체크하고, 새로 드러난 후속은 `pool.md` 에 넣는다.
+  단일 파일 `backlog.md` 만 있는 옛 구조면 거기서 둘 다 한다.
 - 그것도 없으면: `CHANGELOG.md` 추가 + 사용자 컨벤션 질의.
 
 ## 산출물 (사용자 선택 — 셋 중 필요한 것)

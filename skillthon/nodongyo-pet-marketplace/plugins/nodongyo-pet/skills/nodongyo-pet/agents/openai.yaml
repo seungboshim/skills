@@ -1,0 +1,4 @@
+interface:
+  display_name: "노동요정"
+  short_description: "Create and summon a reactive desktop pet"
+  default_prompt: "Use $nodongyo-pet to choose or create a desktop pet, then summon it."

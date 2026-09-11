@@ -1,0 +1,14 @@
+{
+  "id": "elmo",
+  "name": "엘모",
+  "version": 1,
+  "states": {
+    "idle": "idle.png",
+    "listening": "idle.png",
+    "working": "idle.png",
+    "question": "idle.png",
+    "done": "idle.png",
+    "error": "idle.png",
+    "recovery": "idle.png"
+  }
+}

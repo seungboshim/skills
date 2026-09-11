@@ -114,15 +114,6 @@ Counts everything you have ever typed at the agent and reads your prompting habi
 - A metric within three points of a threshold is reported as borderline rather than forced to one side
 - Never prints your raw prompts, only counts and word frequencies. No network calls
 
-### diggz-radio
-
-Compiles your current coding task and mood into a playable indie radio session.
-
-- Separates the work scene (`deep-focus`, `debug-loop`, or `mechanical`) from the direction you want (`push`, `hold`, or `cool-down`)
-- Edits verified tracks into an `entry → lock → turn → landing` energy arc instead of ranking songs
-- Uses the official YouTube IFrame Player and stays silent until you click start
-- Never invents tracks, IDs, or view counts, and never reads browser cookies or unofficial Music APIs
-
 ---
 
 ## Installation
@@ -144,7 +135,6 @@ Claude Code only. Pick skills individually and toggle them with `/plugin`.
 /plugin install truman@seungboshim-skills
 /plugin install date-sim@seungboshim-skills
 /plugin install prompt-mbti@seungboshim-skills
-/plugin install diggz-radio@seungboshim-skills
 ```
 
 ### Install via skills.sh

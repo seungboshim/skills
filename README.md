@@ -124,17 +124,6 @@ Tailwind CSS와 Next.js 프로젝트에서 디자인 시스템을 만들거나 �
 
 자세한 설명과 실제 결과지는 [skills/prompt-mbti/README.md](skills/prompt-mbti/README.md)에 있습니다.
 
-### diggz-radio
-
-지금 하는 개발 작업과 기분을 읽어, 덜 알려진 실제 트랙으로 코딩 라디오를 만듭니다.
-
-- `deep-focus`, `debug-loop`, `mechanical` 등 작업 장면과 `push`, `hold`, `cool-down` 방향을 따로 잡습니다.
-- 곡을 점수순으로 나열하지 않고 `entry → lock → turn → landing` 에너지 곡선으로 편집합니다.
-- 공식 YouTube IFrame Player를 쓰며, 화면이 열려도 사용자가 누르기 전에는 소리가 나지 않습니다.
-- 조회수·영상 ID를 검증하지 못하면 지어내지 않습니다. 비공식 API나 브라우저 쿠키도 쓰지 않습니다.
-
-자세한 설명과 실행 방식은 [skills/diggz-radio/README.md](skills/diggz-radio/README.md)에 있습니다.
-
 ---
 
 ## 설치
@@ -157,7 +146,6 @@ Claude Code에서만 동작합니다. 스킬을 하나씩 골라 설치하고, `
 /plugin install truman@seungboshim-skills
 /plugin install date-sim@seungboshim-skills
 /plugin install prompt-mbti@seungboshim-skills
-/plugin install diggz-radio@seungboshim-skills
 ```
 
 ### skills.sh로 설치

@@ -207,26 +207,6 @@
         "prompting",
         "fun"
       ]
-    },
-    {
-      "name": "diggz-radio",
-      "source": "./skills/diggz-radio",
-      "displayName": "Diggz Radio",
-      "description": "지금 하는 개발 작업과 기분을 읽어 덜 알려진 실제 트랙을 디깅하고, 30~90분 에너지 곡선과 한 번 클릭으로 재생되는 로컬 YouTube 라디오를 만든다.",
-      "version": "1.0.0",
-      "author": {
-        "name": "seungboshim"
-      },
-      "category": "workflow",
-      "tags": [
-        "music",
-        "coding",
-        "indie",
-        "discovery",
-        "youtube",
-        "focus",
-        "fun"
-      ]
     }
   ]
 }

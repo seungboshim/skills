@@ -124,6 +124,18 @@ Tailwind CSS와 Next.js 프로젝트에서 디자인 시스템을 만들거나 �
 
 자세한 설명과 실제 결과지는 [skills/prompt-mbti/README.md](skills/prompt-mbti/README.md)에 있습니다.
 
+### harness-audit
+
+이 컴퓨터에 깔린 스킬과 플러그인을 전부 세어, 깨진 것과 앞뒤가 안 맞는 것을 찾습니다.
+
+- `~/.claude/skills`, `~/.claude/plugins`, 마켓플레이스 레포, 프로젝트별 `.claude` 네 범위를 훑습니다.
+- 대상 없는 심볼릭 링크, 카탈로그와 어긋난 설치본, 자리만 차지하는 번들을 찾아냅니다.
+- 세는 일은 스크립트가 결정적으로 합니다. 에이전트 보고가 어긋나면 스크립트가 이깁니다.
+- 조사는 읽기만 합니다. 지우거나 고치는 건 제안을 보고 고른 뒤에만 합니다.
+- 직전 결과와 비교해 이번에 달라진 것만 따로 낼 수 있습니다.
+
+자세한 설명은 [skills/harness-audit/SKILL.md](skills/harness-audit/SKILL.md)에 있습니다.
+
 ---
 
 ## 설치
@@ -146,6 +158,7 @@ Claude Code에서만 동작합니다. 스킬을 하나씩 골라 설치하고, `
 /plugin install truman@seungboshim-skills
 /plugin install date-sim@seungboshim-skills
 /plugin install prompt-mbti@seungboshim-skills
+/plugin install harness-audit@seungboshim-skills
 ```
 
 ### skills.sh로 설치

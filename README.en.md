@@ -114,6 +114,18 @@ Counts everything you have ever typed at the agent and reads your prompting habi
 - A metric within three points of a threshold is reported as borderline rather than forced to one side
 - Never prints your raw prompts, only counts and word frequencies. No network calls
 
+### harness-audit
+
+Counts every skill and plugin installed on your machine, then finds what is broken or inconsistent.
+
+- Scans four scopes: `~/.claude/skills`, `~/.claude/plugins`, marketplace repos, and per-project `.claude`.
+- Catches dangling symlinks, installs missing from their catalog, and bundles that only take up space.
+- A script does the counting, deterministically. When an agent's report disagrees, the script wins.
+- The audit only reads. Nothing is deleted or repaired until you pick from the proposals.
+- Diffs against the previous run so you see only what changed.
+
+See [skills/harness-audit/SKILL.md](skills/harness-audit/SKILL.md) for details.
+
 ---
 
 ## Installation
@@ -135,6 +147,7 @@ Claude Code only. Pick skills individually and toggle them with `/plugin`.
 /plugin install truman@seungboshim-skills
 /plugin install date-sim@seungboshim-skills
 /plugin install prompt-mbti@seungboshim-skills
+/plugin install harness-audit@seungboshim-skills
 ```
 
 ### Install via skills.sh

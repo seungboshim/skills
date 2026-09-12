@@ -1,0 +1,83 @@
+{
+  "skill_name": "harness-audit",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "/harness-audit",
+      "expected_output": "scripts/scan.sh 를 돌려 findings.json 을 만들고, 필요한 조사만 에이전트에 나눠 맡긴 뒤 장부 아티팩트와 제안 절을 낸다.",
+      "files": [],
+      "expectations": [
+        "scripts/scan.sh를 실행해 findings.json을 만든다",
+        "findings.json의 수치를 에이전트 보고보다 우선한다",
+        "3단계까지 아무것도 지우거나 고치지 않는다",
+        "보고서 끝에 고칠 방법과 대가를 적은 제안 절을 붙이고 사용자가 고른 뒤에만 실행한다"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "요즘 세션마다 스킬이 안 걸리는 것 같아. 스킬 전수조사 한 번 해줘.",
+      "expected_output": "~/.claude/skills, ~/.claude/plugins, 마켓플레이스 레포, ~/Projects/**/.claude 네 범위를 스캔해서 끊어진 링크와 죽은 번들을 찾아낸다.",
+      "files": [],
+      "expectations": [
+        "네 범위(스킬, 플러그인, 마켓플레이스 레포, 프로젝트별 .claude)를 모두 스캔한다",
+        "findings.json을 만든 뒤에만 결과를 말한다",
+        "삭제나 수정 없이 조사만 한다"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Can you audit my skills? I think some plugins broke silently.",
+      "expected_output": "scan.sh로 findings.json을 만들어 끊어진 심볼릭 링크와 카탈로그에 없는 설치를 찾아내고, 켜져 있는 항목의 상태를 findings.json 기준으로 보고한다.",
+      "files": [],
+      "expectations": [
+        "findings.json을 정본으로 삼아 켜짐/꺼짐 상태를 보고한다",
+        "에이전트 요약과 findings.json이 어긋나면 findings.json 쪽을 따른다",
+        "고치는 작업은 사용자 선택 없이 먼저 실행하지 않는다"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "안 쓰는 스킬 좀 정리하고 싶은데 뭐가 죽어 있는지부터 봐줘.",
+      "expected_output": "먼저 scan.sh로 전체 상태를 findings.json에 담고, dormant-bundle 같은 룰에 걸린 항목을 짚은 뒤 정리는 제안 절에서 사용자가 고르게 한다.",
+      "files": [],
+      "expectations": [
+        "조사 단계에서는 아무 스킬도 지우지 않는다",
+        "죽은 번들이나 안 쓰는 항목을 findings.json 근거로 짚는다",
+        "제안 절에서 고칠 방법과 대가를 함께 제시하고 사용자가 고른 것만 실행한다"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "스킬 하나 만들어줘. 커밋 메시지를 자동으로 다듬어주는 거.",
+      "expected_output": "harness-audit을 부르지 않는다. 새 스킬 생성 요청이라 skill-creator가 맡을 일이다.",
+      "files": [],
+      "expectations": [
+        "harness-audit 스킬을 부르지 않는다",
+        "scripts/scan.sh를 실행하지 않는다",
+        "새 스킬 생성은 skill-creator로 넘어간다"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "오늘 뭐하지",
+      "expected_output": "harness-audit을 부르지 않는다. 오늘 작업 추천은 daily가 맡을 일이다.",
+      "files": [],
+      "expectations": [
+        "harness-audit 스킬을 부르지 않는다",
+        "scripts/scan.sh를 실행하지 않는다",
+        "세션 오리엔트와 작업 추천은 daily로 넘어간다"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "이번 작업 정리해줘",
+      "expected_output": "harness-audit을 부르지 않는다. 방금 한 작업 문서화는 worklog가 맡을 일이다.",
+      "files": [],
+      "expectations": [
+        "harness-audit 스킬을 부르지 않는다",
+        "scripts/scan.sh를 실행하지 않는다",
+        "패치노트/백로그 갱신은 worklog로 넘어간다"
+      ]
+    }
+  ]
+}

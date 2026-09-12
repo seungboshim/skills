@@ -207,6 +207,23 @@
         "prompting",
         "fun"
       ]
+    },
+    {
+      "name": "harness-audit",
+      "source": "./skills/harness-audit",
+      "description": "Audits the skills, plugins, marketplaces, and per-project configs installed on your machine — finds broken symlinks, stale installs, and dormant bundles, then proposes what to fix.",
+      "version": "1.0.0",
+      "author": {
+        "name": "seungboshim"
+      },
+      "category": "workflow",
+      "tags": [
+        "workflow",
+        "audit",
+        "skills",
+        "plugins",
+        "inventory"
+      ]
     }
   ]
 }

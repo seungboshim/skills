@@ -114,6 +114,18 @@ Tailwind CSS + Next.js プロジェクト向けのデザインシステム ビ�
 - しきい値まで 3 ポイント以内なら「境界型」と書く。無理にどちらかへ寄せない
 - 指示の原文は出力しない。数値と語の頻度だけ。ネットワークは使わない
 
+### harness-audit
+
+このマシンに入っているスキルとプラグインをすべて数え、壊れているものと辻褄の合わないものを見つけます。
+
+- `~/.claude/skills`、`~/.claude/plugins`、マーケットプレイスのリポジトリ、プロジェクトごとの `.claude` の4範囲を走査します。
+- 参照先のないシンボリックリンク、カタログと食い違うインストール、場所だけ取っているバンドルを検出します。
+- 数える作業はスクリプトが確定的に行います。エージェントの報告と食い違えばスクリプトが優先します。
+- 調査は読むだけです。削除や修復は提案から選んだあとにのみ行います。
+- 前回の結果と比較して、今回変わった点だけを出せます。
+
+詳しくは [skills/harness-audit/SKILL.md](skills/harness-audit/SKILL.md) にあります。
+
 ---
 
 ## インストール
@@ -135,6 +147,7 @@ Claude Code 専用です。スキルを個別に選んで導入し、`/plugin` �
 /plugin install truman@seungboshim-skills
 /plugin install date-sim@seungboshim-skills
 /plugin install prompt-mbti@seungboshim-skills
+/plugin install harness-audit@seungboshim-skills
 ```
 
 ### skills.sh から導入

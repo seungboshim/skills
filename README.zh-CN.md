@@ -112,6 +112,18 @@ Tailwind CSS + Next.js 项目的设计系统构建器与重构指南。
 - 指标距阈值三个百分点以内会标为「边界型」，不硬往一边推
 - 不输出指令原文，只给数值与词频，也不联网
 
+### harness-audit
+
+清点这台机器上安装的全部技能与插件，找出损坏和前后不一致的地方。
+
+- 扫描四个范围：`~/.claude/skills`、`~/.claude/plugins`、市场仓库，以及各项目的 `.claude`。
+- 识别指向不存在目标的符号链接、与目录不符的安装、以及只占地方的捆绑包。
+- 计数由脚本确定性地完成。代理的报告与脚本不一致时，以脚本为准。
+- 调查只读。删除或修复只在你从建议中选定之后进行。
+- 可与上次结果比较，只输出这次变化的部分。
+
+详细说明见 [skills/harness-audit/SKILL.md](skills/harness-audit/SKILL.md)。
+
 ---
 
 ## 安装
@@ -133,6 +145,7 @@ Tailwind CSS + Next.js 项目的设计系统构建器与重构指南。
 /plugin install truman@seungboshim-skills
 /plugin install date-sim@seungboshim-skills
 /plugin install prompt-mbti@seungboshim-skills
+/plugin install harness-audit@seungboshim-skills
 ```
 
 ### 通过 skills.sh 安装

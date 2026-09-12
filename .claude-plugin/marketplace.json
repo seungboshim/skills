@@ -224,6 +224,23 @@
         "plugins",
         "inventory"
       ]
+    },
+    {
+      "name": "korean-landing",
+      "source": "./skills/korean-landing",
+      "description": "Fills the three gaps other design skills leave when a landing page is mostly Korean text: Korean typography and line breaking, a light/dark token contract, and announcing state to assistive tech.",
+      "version": "1.0.0",
+      "author": {
+        "name": "seungboshim"
+      },
+      "category": "design",
+      "tags": [
+        "design",
+        "landing-page",
+        "korean",
+        "typography",
+        "accessibility"
+      ]
     }
   ]
 }

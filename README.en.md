@@ -126,6 +126,18 @@ Counts every skill and plugin installed on your machine, then finds what is brok
 
 See [skills/harness-audit/SKILL.md](skills/harness-audit/SKILL.md) for details.
 
+### korean-landing
+
+Fills the three gaps other design skills leave on a landing page that is mostly Korean text.
+
+- Korean typography: `word-break: keep-all`, breaking on word boundaries, font stacks and weights.
+- Token and light/dark contract: both themes share one set of token names and differ only in values.
+- State: announces off-screen results with `aria-live` and keeps focus accounted for.
+- Everything else is handed off — `impeccable` to design, `web-design-guidelines` to review, `humanize-korean` for copy.
+- Stack-agnostic. It fixes the rules; the project's own styling approach implements them.
+
+See [skills/korean-landing/SKILL.md](skills/korean-landing/SKILL.md) for details.
+
 ---
 
 ## Installation
@@ -148,6 +160,7 @@ Claude Code only. Pick skills individually and toggle them with `/plugin`.
 /plugin install date-sim@seungboshim-skills
 /plugin install prompt-mbti@seungboshim-skills
 /plugin install harness-audit@seungboshim-skills
+/plugin install korean-landing@seungboshim-skills
 ```
 
 ### Install via skills.sh

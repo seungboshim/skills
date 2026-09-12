@@ -124,6 +124,18 @@ Tailwind CSS + Next.js 项目的设计系统构建器与重构指南。
 
 详细说明见 [skills/harness-audit/SKILL.md](skills/harness-audit/SKILL.md)。
 
+### korean-landing
+
+在以韩语文本为主的落地页上，补齐其他设计技能留下的三处空白。
+
+- 韩语排版：`word-break: keep-all`、按词节换行、字体栈与字重。
+- 令牌与明暗契约：两种主题共用同一套令牌名称，只有取值不同。
+- 状态传达：用 `aria-live` 告知屏幕外发生的事，并照顾焦点。
+- 其余交给别的技能：画面设计交给 `impeccable`，检查交给 `web-design-guidelines`，文案交给 `humanize-korean`。
+- 不挑技术栈。只定规则，实现遵循项目已有的做法。
+
+详细说明见 [skills/korean-landing/SKILL.md](skills/korean-landing/SKILL.md)。
+
 ---
 
 ## 安装
@@ -146,6 +158,7 @@ Tailwind CSS + Next.js 项目的设计系统构建器与重构指南。
 /plugin install date-sim@seungboshim-skills
 /plugin install prompt-mbti@seungboshim-skills
 /plugin install harness-audit@seungboshim-skills
+/plugin install korean-landing@seungboshim-skills
 ```
 
 ### 通过 skills.sh 安装

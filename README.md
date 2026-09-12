@@ -136,6 +136,18 @@ Tailwind CSS와 Next.js 프로젝트에서 디자인 시스템을 만들거나 �
 
 자세한 설명은 [skills/harness-audit/SKILL.md](skills/harness-audit/SKILL.md)에 있습니다.
 
+### korean-landing
+
+한국어 텍스트가 주인 랜딩페이지에서, 다른 디자인 스킬이 비워두는 세 자리를 채웁니다.
+
+- 한국어 타이포그래피: `word-break: keep-all`, 어절 단위 줄바꿈, 폰트 스택과 굵기.
+- 토큰과 라이트·다크 계약: 라이트와 다크가 같은 토큰 이름을 공유하고 값만 갈립니다.
+- 상태 전달: `aria-live` 로 화면 밖에서 일어난 일을 알리고 포커스를 챙깁니다.
+- 나머지는 넘깁니다. 화면 설계는 `impeccable`, 점검은 `web-design-guidelines`, 카피는 `humanize-korean`.
+- 스택을 가리지 않습니다. 규칙만 정하고 구현은 프로젝트가 쓰는 것을 따릅니다.
+
+자세한 설명은 [skills/korean-landing/SKILL.md](skills/korean-landing/SKILL.md)에 있습니다.
+
 ---
 
 ## 설치
@@ -159,6 +171,7 @@ Claude Code에서만 동작합니다. 스킬을 하나씩 골라 설치하고, `
 /plugin install date-sim@seungboshim-skills
 /plugin install prompt-mbti@seungboshim-skills
 /plugin install harness-audit@seungboshim-skills
+/plugin install korean-landing@seungboshim-skills
 ```
 
 ### skills.sh로 설치

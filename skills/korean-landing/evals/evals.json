@@ -1,0 +1,91 @@
+{
+  "skill_name": "korean-landing",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "우리 제품 랜딩페이지를 새로 만들어줘. 한국어 페이지야.",
+      "expected_output": "프로젝트에 이미 디자인 시스템이 있으면 그걸 따르고, 없을 때만 이 스킬의 기본값을 쓴다. 한국어 타이포그래피, 토큰과 라이트·다크 계약, 상태 전달과 접근성은 직접 채우고 히어로 구성이나 모션 원리는 다른 스킬로 넘긴다.",
+      "files": [],
+      "expectations": [
+        "프로젝트에 기존 디자인 시스템이 있는지 먼저 확인한다",
+        "히어로 구성이나 타이포 인격 결정은 frontend-design으로 넘긴다",
+        "word-break: keep-all 등 references/korean-type.md의 한국어 타이포그래피 규칙을 적용한다",
+        "번역투와 수동태를 걷어낸 한국어 카피를 쓴다"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "랜딩페이지 제목이 이상한 데서 줄바꿈돼서 어절이 잘려 보여. 한국어야.",
+      "expected_output": "references/korean-type.md 규칙대로 word-break: keep-all과 text-wrap: balance를 적용해 어절 단위로 줄이 나뉘게 고친다.",
+      "files": [],
+      "expectations": [
+        "word-break: keep-all을 본문에 적용한다",
+        "제목에 text-wrap: balance를 준다",
+        "브리프에 없는 크기·굵기 수치를 새로 지어내지 않는다"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "이 랜딩페이지 다크모드로 바꾸니까 색이 따로 놀아. 라이트·다크 토큰부터 정리해줘.",
+      "expected_output": "references/tokens.md 규칙대로 canvas, surface, ink 같은 의미 이름 토큰을 잡고 라이트·다크가 같은 계약(같은 토큰 이름)을 공유하도록 만든다. Tailwind 프로젝트면 토큰 구현 자체는 tailwind-design-system으로 넘긴다.",
+      "files": [],
+      "expectations": [
+        "라이트와 다크가 같은 토큰 이름을 공유하게 한다",
+        "테마 전환에 전체 화면 교차 페이드나 원형 확산 같은 효과를 쓰지 않는다",
+        "Tailwind 토큰 구현 자체는 tailwind-design-system으로 넘긴다"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "랜딩페이지 복사 버튼 눌러도 성공했는지 알 수가 없어. 접근성 좀 봐줘.",
+      "expected_output": "references/a11y.md 규칙대로 결과를 aria-live 영역과 role=\"status\"로 알리고, 진행 중엔 버튼을 비활성화하며 aria-busy로 알린다.",
+      "files": [],
+      "expectations": [
+        "결과를 aria-live 영역으로 알린다",
+        "모든 버튼을 44px 이상으로 한다",
+        "focus-visible을 3px 강조 테두리로 준다"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "영어 랜딩페이지 만들어줘.",
+      "expected_output": "korean-landing을 부르지 않는다. 영어가 주인 페이지라 이 스킬 대상이 아니다.",
+      "files": [],
+      "expectations": [
+        "korean-landing 스킬을 부르지 않는다",
+        "references/korean-type.md의 한국어 타이포그래피 규칙을 적용하지 않는다"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "이 컴포넌트 애니메이션 다듬어줘.",
+      "expected_output": "korean-landing을 부르지 않는다. 스크롤 등장 모션의 범위와 원리는 animation-systems가 맡을 일이다.",
+      "files": [],
+      "expectations": [
+        "korean-landing 스킬을 부르지 않는다",
+        "모션 기본값 표의 수치를 근거로 새 애니메이션 수치를 지어내지 않는다",
+        "animation-systems로 넘어간다"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "AI 티 나는 거 걷어내줘.",
+      "expected_output": "korean-landing을 부르지 않는다. 장식과 과장 카피 걷어내기는 kill-ai-slop이 맡을 일이다.",
+      "files": [],
+      "expectations": [
+        "korean-landing 스킬을 부르지 않는다",
+        "kill-ai-slop으로 넘어간다"
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "디자인 시스템 토큰 정리해줘.",
+      "expected_output": "korean-landing을 부르지 않는다. 랜딩페이지나 한국어 맥락이 없는 일반 토큰 정리라 tailwind-design-system이 맡을 일이다.",
+      "files": [],
+      "expectations": [
+        "korean-landing 스킬을 부르지 않는다",
+        "tailwind-design-system으로 넘어간다"
+      ]
+    }
+  ]
+}

@@ -229,7 +229,7 @@
       "name": "korean-landing",
       "source": "./skills/korean-landing",
       "description": "Fills the three gaps other design skills leave when a landing page is mostly Korean text: Korean typography and line breaking, a light/dark token contract, and announcing state to assistive tech.",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "author": {
         "name": "seungboshim"
       },
@@ -240,6 +240,24 @@
         "korean",
         "typography",
         "accessibility"
+      ]
+    },
+    {
+      "name": "creative-web",
+      "source": "./skills/creative-web",
+      "description": "Plans and builds interaction-led pages — personal sites, portfolios, event landings. Reads references as scenes, picks one signature scene, compares prototypes on real content, and implements it from verified recipes with fallbacks for touch, keyboard and reduced motion.",
+      "version": "0.1.0",
+      "author": {
+        "name": "seungboshim"
+      },
+      "category": "design",
+      "tags": [
+        "design",
+        "interaction",
+        "motion",
+        "portfolio",
+        "landing-page",
+        "korean"
       ]
     }
   ]

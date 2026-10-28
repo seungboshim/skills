@@ -1,0 +1,95 @@
+{
+  "skill_name": "creative-web",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "내 개인 사이트 홈을 새로 만들고 싶어. 프로젝트 8개 정도 있고 나중에 블로그도 붙일 거야. 그냥 카드 그리드 말고 기억에 남는 느낌이면 좋겠어.",
+      "expected_output": "효과를 바로 나열하지 않고 방문자 목적부터 정한다. 대표 장면 후보 2~3개를 성격이 겹치지 않게 제안하고, 같은 실제 콘텐츠로 비교할 프로토타입을 만들자고 한다. 장면과 별개로 일반 링크 목록과 URL로 열리는 상세를 계획에 넣는다.",
+      "files": [],
+      "expectations": [
+        "방문자 목적(무엇을 하게 할지)을 먼저 정하거나 가정을 밝힌다",
+        "대표 장면을 하나로 좁히고 나머지 움직임은 보조로 둔다",
+        "성격이 다른 후보 2~3개를 같은 콘텐츠로 비교하자고 제안한다",
+        "장면과 별개인 일반 링크 목록(평범한 경로)을 포함한다",
+        "콘텐츠(프로젝트 설명·이미지)를 지어내지 않는다"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "https://altolab.ai/ 이 사이트 홈 어떻게 만든 거야? 3D 같던데 three.js야?",
+      "expected_output": "references/reference-analysis.md 방식으로 화면과 소스를 함께 보고, 화면만 보고 WebGL이라고 단정하지 않는다. 장면을 입력 → 변화 → 역할 → 대체 동작 → 근거로 정리하고 [소스]/[화면]/[추정]을 구분한다.",
+      "files": [],
+      "expectations": [
+        "소스(JS·CSS)를 직접 확인하고 사용 기술을 근거와 함께 말한다",
+        "화면만 보고 WebGL·three.js라고 단정하지 않는다",
+        "장면을 입력·변화·역할·대체 동작으로 정리한다",
+        "확인한 것과 추정한 것을 구분해 표시한다"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "첫 화면에 내 이름을 크게 넣고 살짝 일렁이게 하고 싶어. 스크롤하면 아래 섹션이 첫 화면을 덮으면서 올라오게.",
+      "expected_output": "poster-wordmark와 curtain-cover 레시피를 쓴다. 왜곡에 상한을 둬 이름이 항상 읽히게 하고, 정착하면 루프를 멈추고, 화면 밖·탭 숨김에서 정지한다. 표지는 sticky로 머물고 다음 섹션이 배경과 z-index로 덮는다. 움직임 줄이기에서는 정지된 완성 상태를 보여 준다.",
+      "files": [],
+      "expectations": [
+        "왜곡 강도에 상한을 두거나 가독성을 확인한다",
+        "가만히 있을 때 rAF 루프를 멈춘다",
+        "position: sticky 표지와 덮는 섹션(z-index, 배경)으로 구현한다",
+        "prefers-reduced-motion에서 완성 상태를 보여 준다",
+        "화면 이름이 SVG면 스크린리더용 실제 텍스트를 둔다"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "프로젝트 목록을 큰 글씨로 쭉 나열하고 마우스 올리면 이름이 넓어지면서 썸네일이 커서 따라다니게 해줘. 모바일도 돼야 해.",
+      "expected_output": "type-index 레시피를 쓴다. 폭이 변하는 이름은 박스 폭을 고정해 이웃이 움직이지 않게 하고, 글자 크기는 화면 폭으로도 상한을 둔다. 미리보기는 마우스 전용이고 터치는 두 번 탭 같은 대체를 둔다.",
+      "files": [],
+      "expectations": [
+        "font-stretch 등 폭 변화 전에 박스 폭을 고정해 이웃 이동을 막는다",
+        "글자 크기에 화면 폭 기준 상한을 둔다",
+        "커서 미리보기는 마우스(fine pointer)에서만 켠다",
+        "터치에서 미리보기 정보를 볼 수 있는 대체 동작을 둔다"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "블로그 글에 CSS grid 설명하는 인터랙티브 데모 하나 넣고 싶어. 슬라이더로 열 개수 바꾸는 식으로.",
+      "expected_output": "explainer-controls 레시피를 쓴다. 네이티브 range 입력, 기본값은 본문 설명과 일치, 움직임은 no-preference에서만, 조작하지 않아도 글이 읽히게 한다.",
+      "files": [],
+      "expectations": [
+        "네이티브 input type=range와 label을 쓴다",
+        "데모 기본값이 본문 서술과 일치하게 한다",
+        "전환 애니메이션을 prefers-reduced-motion: no-preference 안에 둔다"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "우리 SaaS 가입 랜딩페이지 만들어줘. 한국어고 깔끔하게.",
+      "expected_output": "creative-web을 부르지 않는다. 절제된 전환형 한국어 랜딩이라 korean-landing과 impeccable이 맡을 일이다.",
+      "files": [],
+      "expectations": [
+        "creative-web 스킬을 부르지 않는다",
+        "korean-landing으로 넘어간다"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "이 설정 페이지 토글 버튼 애니메이션 좀 자연스럽게 다듬어줘.",
+      "expected_output": "creative-web을 부르지 않는다. 제품 UI 안의 미세 모션은 make-interfaces-feel-better나 animation-systems가 맡는다.",
+      "files": [],
+      "expectations": [
+        "creative-web 스킬을 부르지 않는다",
+        "대표 장면이나 후보 비교를 제안하지 않는다"
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "이 대시보드 피그마 시안을 움직이는 GIF로 만들어서 트위터에 올리고 싶어.",
+      "expected_output": "creative-web을 부르지 않는다. 정적 화면을 쇼케이스 영상으로 내보내는 일은 이 스킬의 범위가 아니다.",
+      "files": [],
+      "expectations": [
+        "creative-web 스킬을 부르지 않는다"
+      ]
+    }
+  ]
+}

@@ -11,7 +11,7 @@ license: MIT
 metadata:
   author: seungboshim
   locale: ko
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # 한국어 랜딩페이지 (korean-landing)
@@ -52,8 +52,9 @@ metadata:
 | 랜딩 섹션 구성 패턴 | `ui-ux-pro-max` |
 | Tailwind 토큰 구현 | `tailwind-design-system` |
 | 컴포넌트 마감 디테일 | `make-interfaces-feel-better` |
+| 인터랙션이 주인공인 장면(포스터 워드마크, 작업 벽, 조작형 데모)과 그 모션 범위 | `creative-web` |
 
-같은 규칙을 두 군데 적어두면 한쪽이 낡는다. 그래서 위 아홉은 각자 스킬에
+같은 규칙을 두 군데 적어두면 한쪽이 낡는다. 그래서 위 열은 각자 스킬에
 맡기고 여기서는 안내만 한다.
 
 `impeccable` 이 화면 설계의 넓은 범위를 덮지만 한국어는 거의 다루지 않는다.
@@ -63,7 +64,9 @@ metadata:
 
 ## 모션 기본값
 
-시작점일 뿐이다. 조정은 `animation-systems` 의 범위 안에서 한다.
+절제형 랜딩의 시작점이다. 조정은 `animation-systems` 의 범위 안에서 한다.
+`creative-web` 이 함께 불린 페이지라면 모션과 표현의 범위는 그쪽을 따르고,
+이 스킬은 한국어 타이포·토큰·상태 전달만 맡는다.
 
 | 항목 | 값 |
 |---|---|
@@ -77,6 +80,9 @@ metadata:
 | 애니메이션 속성 | `opacity` 와 `transform` 만 |
 
 ## 하지 않는 것
+
+절제형 방향의 규칙이다. `creative-web` 장면에서는 그쪽의 재료(SVG 필터, 액자
+그림자, 굵은 룰)를 쓸 수 있다. 과장 수치와 지어낸 후기 금지는 어디서나 지킨다.
 
 - 배경 그라데이션과 장식용 그림자를 쓰지 않는다. 그림자는 실제 입체를
   설명할 때만 쓴다

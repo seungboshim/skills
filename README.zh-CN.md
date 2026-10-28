@@ -136,6 +136,19 @@ Tailwind CSS + Next.js 项目的设计系统构建器与重构指南。
 
 详细说明见 [skills/korean-landing/SKILL.md](skills/korean-landing/SKILL.md)。
 
+### creative-web
+
+规划并制作以交互为主角的页面。适用于个人网站、作品集、活动落地页等需要令人记住的场景的地方。
+
+- 不堆砌效果，只选一个代表场景，其余动效保持简短克制。
+- 以场景为单位解读参考网站，区分源码确认的内容与仅凭画面的推测。
+- 用真实内容做出 2~3 个候选，亲手比较后再选。
+- 使用经过验证的做法：海报式字标、覆盖式封面、排版索引、作品墙、详情过渡、可操作的讲解组件。
+- 每个场景旁边都保留普通路径，触屏、键盘和减少动态效果设置下也能完整获取内容。
+- 韩语排版、令牌与状态传达遵循 `korean-landing`，表现与动效的范围由本技能负责。
+
+详细说明见 [skills/creative-web/SKILL.md](skills/creative-web/SKILL.md)。
+
 ---
 
 ## 安装
@@ -159,6 +172,7 @@ Tailwind CSS + Next.js 项目的设计系统构建器与重构指南。
 /plugin install prompt-mbti@seungboshim-skills
 /plugin install harness-audit@seungboshim-skills
 /plugin install korean-landing@seungboshim-skills
+/plugin install creative-web@seungboshim-skills
 ```
 
 ### 通过 skills.sh 安装

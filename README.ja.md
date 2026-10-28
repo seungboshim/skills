@@ -138,6 +138,19 @@ Tailwind CSS + Next.js プロジェクト向けのデザインシステム ビ�
 
 詳しくは [skills/korean-landing/SKILL.md](skills/korean-landing/SKILL.md) にあります。
 
+### creative-web
+
+インタラクションが主役のページを企画して作ります。個人サイト、ポートフォリオ、イベントのランディングなど、記憶に残る場面が必要なところで使います。
+
+- 効果を並べず、代表となる場面をひとつ選びます。ほかの動きは短く控えめにします。
+- 参考サイトを場面単位で読み、ソースで確かめたことと画面だけからの推測を分けます。
+- 候補を2〜3個、実際のコンテンツで作り、触って比べて選びます。
+- 検証済みのレシピを使います: ポスター風ワードマーク、覆いかぶさる表紙、タイポグラフィの索引、作品の壁、詳細への遷移、操作できる解説。
+- 場面のそばに普通の導線も置き、タッチ・キーボード・視差効果を減らす設定でも内容がそのまま伝わります。
+- 韓国語のタイポグラフィ・トークン・状態の伝達は `korean-landing` に従い、表現と動きの範囲はこのスキルが受け持ちます。
+
+詳しくは [skills/creative-web/SKILL.md](skills/creative-web/SKILL.md) にあります。
+
 ---
 
 ## インストール
@@ -161,6 +174,7 @@ Claude Code 専用です。スキルを個別に選んで導入し、`/plugin` �
 /plugin install prompt-mbti@seungboshim-skills
 /plugin install harness-audit@seungboshim-skills
 /plugin install korean-landing@seungboshim-skills
+/plugin install creative-web@seungboshim-skills
 ```
 
 ### skills.sh から導入

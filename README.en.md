@@ -138,6 +138,19 @@ Fills the three gaps other design skills leave on a landing page that is mostly 
 
 See [skills/korean-landing/SKILL.md](skills/korean-landing/SKILL.md) for details.
 
+### creative-web
+
+Plans and builds interaction-led pages — personal sites, portfolios, event landings — where a memorable scene matters.
+
+- Picks one signature scene instead of piling up effects; everything else stays short and quiet.
+- Reads reference sites as scenes and separates what the source confirms from what the screen only suggests.
+- Builds two or three candidates on real content and lets you compare them hands-on.
+- Uses verified recipes: poster wordmark, curtain cover, typographic index, gallery wall, detail transition, explainer controls.
+- Keeps a plain path next to every scene, so touch, keyboard and reduced-motion users get the same content.
+- Follows `korean-landing` for Korean typography, tokens and state; owns the range of expression and motion.
+
+See [skills/creative-web/SKILL.md](skills/creative-web/SKILL.md) for details.
+
 ---
 
 ## Installation
@@ -161,6 +174,7 @@ Claude Code only. Pick skills individually and toggle them with `/plugin`.
 /plugin install prompt-mbti@seungboshim-skills
 /plugin install harness-audit@seungboshim-skills
 /plugin install korean-landing@seungboshim-skills
+/plugin install creative-web@seungboshim-skills
 ```
 
 ### Install via skills.sh

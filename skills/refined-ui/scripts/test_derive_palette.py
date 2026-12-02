@@ -5,7 +5,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from derive_palette import (DARK_INK, LARGE, TEXT, contrast, derive, hex_to_rgb, main,  # noqa: E402
-                            oklch_hex, rgb_to_oklch, worst)
+                            oklch_hex, rgb_to_oklch, to_css, worst)
 
 
 def near(a, b, tol=0.05):
@@ -39,7 +39,7 @@ assert worst(Dk["key-ink"], db) >= DARK_INK
 kh = rgb_to_oklch(hex_to_rgb("#2C2A72"))[2]
 for v in (Dk["key"], Dk["key-ink"]):           # hue 는 지킨다
     assert abs(rgb_to_oklch(hex_to_rgb(v))[2] - kh) < 4, v
-assert d["floor"]["면"] is not None and d["floor"]["오브"] >= d["floor"]["면"]
+assert d["floor"]["면"] is not None and d["floor"]["오브·배경"] >= d["floor"]["면"]
 
 # 5. 너무 밝은 키(노랑): 위 글자는 먹색, key-ink 는 4.5:1 까지 내리고, 칩 테두리 경고가 뜬다
 d = derive("#FFD27A")
@@ -74,7 +74,37 @@ d = derive("#1A1D2B")
 assert d["dark"]["key"] == d["ink_dark"][900] and d["dark"]["key-on"] != "#FFFFFF"
 assert contrast(d["dark"]["key"], d["dark"]["key-on"]) >= TEXT
 
-# 11. 잘못된 입력은 종료 코드 2
+# 11. 범주색(치이카와 할 일 종류 넷): -ink 는 면 위 4.5:1, 띠 안·서로 30° 이상이면 경고 없음
+CATS = {"weed": "#AFDA97", "study": "#FDB0D4", "hunt": "#FBBB87", "play": "#C0C5FF"}
+d = derive("#3A2F2C", hues=[135, 350, 60, 280, 220], categories=CATS)
+assert set(d["categories"]) == set(CATS)
+for name, (fill, c_ink, c_ink_d) in d["categories"].items():
+    assert fill == CATS[name]
+    assert worst(c_ink, [d["page"], d["paper"]]) >= TEXT, name
+    assert worst(c_ink_d, [d["page_dark"], d["paper_dark"]]) >= TEXT, name
+assert not any("범주" in n for n in d["notes"]), d["notes"]
+# 경고가 뜨는 경우: 서로 붙은 hue, 띠 밖 채도, 신호와 같은 계열, 개수 초과
+d = derive("#3A2F2C", categories={"a": "#AFDA97", "b": "#B8DA97"})
+assert any("30° 이상" in n for n in d["notes"])
+d = derive("#3A2F2C", categories={"loud": "#FF0000"})
+assert any("띠" in n for n in d["notes"])
+d = derive("#3A2F2C", signals={"warn": "#C2352B"}, categories={"red": "#FDB0B0"})
+assert any("상태로 읽힌다" in n for n in d["notes"])
+d = derive("#3A2F2C", categories={f"c{i}": oklch_hex(0.85, 0.08, i * 50) for i in range(7)})
+assert any("7개" in n for n in d["notes"])
+
+# 12. 정체성 배경(--backdrop)이 진하면 글자 하한이 올라간다
+plain = derive("#3A2F2C", hues=[135, 350])["floor"]["오브·배경"]
+withbg = derive("#3A2F2C", hues=[135, 350], backdrops=["#9FD07F"])["floor"]["오브·배경"]
+assert withbg > plain, (plain, withbg)
+
+# 13. 라이트만: 다크 블록이 없고 color-scheme 은 light, 범주 토큰은 나온다
+css = to_css(derive("#3A2F2C", categories=CATS), light_only=True)
+assert "@media (prefers-color-scheme: dark)" not in css and "color-scheme: light;" in css
+assert "--cat-weed-ink:" in css and "보조 글자 하한" in css
+assert "@media (prefers-color-scheme: dark)" in to_css(derive("#3A2F2C"))
+
+# 14. 잘못된 입력은 종료 코드 2
 assert main(["#12"]) == 2 and main(["check", "#fff"]) == 2
 
 print("ok: derive_palette 자체 검사 통과")

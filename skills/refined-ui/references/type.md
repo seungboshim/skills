@@ -5,10 +5,25 @@
 
 ## 서체
 
-- 한 가족만 쓴다. 한국어면 Pretendard Variable.
-- 숫자와 한글이 한 줄에 섞이는 조작 화면에 표시용 서체를 따로 두지 않는다. 서체가 갈리면
-  같은 줄 안에서 어긋나 보인다.
+- 조작 화면은 한 가족만 쓴다. 한국어면 Pretendard Variable.
+- 숫자와 한글이 한 줄에 섞이는 자리에 다른 서체를 두지 않는다. 서체가 갈리면 같은 줄 안에서
+  어긋나 보인다.
 - 웹폰트는 버전을 고정한다(`pretendard@1.3.9`). 폴백은 Apple SD Gothic Neo → Noto Sans KR.
+- Next.js 의 `next/font/google` 에는 Pretendard 가 없다. `pretendard` 패키지의
+  `dist/web/variable/woff2/PretendardVariable.woff2` 를 `next/font/local` 로 받거나 jsDelivr
+  CSS 를 `<link>` 로 건다. `next/font` 사용법은 `next-best-practices` 의 `font.md`.
+
+### 브랜드 서체 (손글씨, 로고 서체)
+
+앱의 인상이 서체에서 오면(치이카와 앱의 Jua 손글씨) 지우지 않는다. 자리를 좁혀 남긴다.
+
+| 허용 | 금지 |
+|---|---|
+| 화면 첫 제목(h1) 한 자리, 로고, 장면 속 짧은 대사·간판 | 숫자가 들어가는 곳(보수, 날짜, 개수), 본문, 버튼, 입력, 라벨, 표 |
+
+- 크기는 title(22px) 이상. 작으면 손글씨가 뭉갠다.
+- 한 화면에 한 자리. 제목마다 쓰면 다시 조작 화면 전체가 브랜드 서체가 된다.
+- 브랜드 서체 자리에도 `keep-all`, `balance` 는 그대로 건다.
 
 ## 단계 7개
 

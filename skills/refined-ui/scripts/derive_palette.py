@@ -8,6 +8,8 @@ hue 는 지킨다. sRGB 밖으로 나가면 chroma 를 줄여 안으로 넣는�
     python3 derive_palette.py '#FFD27A' --signal warn=#B3261E --signal ok=#1F8A4C
     python3 derive_palette.py '#2C2A72' --hues 60,10,300,240,270,90   # 컨셉이 정한 오브 hue
     python3 derive_palette.py check '#5D59D6' '#FFFFFF'                # 손으로 고친 값의 대비
+    python3 derive_palette.py '#3A2F2C' --category weed=#AFDA97 --category study=#FDB0D4 \
+        --backdrop '#E6F4FB' --backdrop '#AFDA97' --light-only           # 범주색, 정체성 배경, 라이트만
 """
 import argparse
 import math
@@ -138,6 +140,9 @@ VEIL_A_LIGHT = {50: 0.04, 100: 0.07, 200: 0.12, 300: 0.22}
 VEIL_A_DARK = {50: 0.05, 100: 0.08, 200: 0.14, 300: 0.24}
 PASTEL_L, PASTEL_C = 0.84, 0.10
 SIGNAL_NEAR = 20  # 장식 hue 가 신호 hue 에 이 각도 안이면 신호로 읽힐 수 있다
+CAT_MAX = 6       # 범주색 개수 상한. 넘으면 색으로 못 가른다
+CAT_NEAR = 30     # 범주색끼리 이 각도 안이면 서로 헷갈린다
+CAT_L, CAT_C_MAX = (0.78, 0.92), 0.14  # 범주색 채움 띠. 밖이면 신호나 key 처럼 튄다
 
 
 def hue_gap(a, b):
@@ -146,7 +151,7 @@ def hue_gap(a, b):
 
 
 def derive(key, hues=None, signals=None, orb_alpha=0.36, page=None, paper=None,
-           page_dark=None, paper_dark=None):
+           page_dark=None, paper_dark=None, categories=None, backdrops=None):
     key = rgb_to_hex(hex_to_rgb(key))
     kL, kC, kh = rgb_to_oklch(hex_to_rgb(key))
     tint = min(kC * 0.25, 0.035)  # 먹색이 키 쪽으로 물드는 정도. 무채색 키면 0
@@ -190,7 +195,8 @@ def derive(key, hues=None, signals=None, orb_alpha=0.36, page=None, paper=None,
     if not hues and kC < 0.02:
         notes.append("무채색 키라 파스텔 hue 가 뜻이 없다. 컨셉에서 hue 를 골라 --hues 로 넘긴다")
     pastels = [oklch_hex(PASTEL_L, PASTEL_C, h) for h in hue_list]
-    orb_bgs = [over(p, orb_alpha, page) for p in pastels]
+    # 정체성 배경(하늘·풀밭처럼 글자가 바로 놓이는 바탕색)도 가장 나쁜 자리 후보에 넣는다
+    orb_bgs = [over(p, orb_alpha, page) for p in pastels] + [rgb_to_hex(hex_to_rgb(b)) for b in (backdrops or [])]
     glass_bgs = [over("#FFFFFF", GLASS_A, b) for b in orb_bgs]
     floor = lambda bgs: next((g for g in (400, 500, 600, 700, 800, 900) if worst(ink[g], bgs) >= TEXT), None)
 
@@ -210,6 +216,25 @@ def derive(key, hues=None, signals=None, orb_alpha=0.36, page=None, paper=None,
         if kC > 0.04 and hue_gap(kh, sh) < SIGNAL_NEAR:
             notes.append(f"key 와 신호 {name} 가 같은 계열이다(hue {kh:.0f} / {sh:.0f}). 누를 수 있는 것과 상태가 섞여 읽힌다")
 
+    # 범주색: 종류를 가르는 색. 신호도 장식도 아니다. 채움은 파스텔 띠, 글자는 -ink
+    cat_out = {}
+    sig_hues = {n: rgb_to_oklch(hex_to_rgb(v[0]))[2] for n, v in sig_out.items()}
+    cats = [(n, rgb_to_hex(hex_to_rgb(v))) for n, v in (categories or {}).items()]
+    if len(cats) > CAT_MAX:
+        notes.append(f"범주색이 {len(cats)}개다. {CAT_MAX}개를 넘으면 색으로 못 가른다. 묶거나 글자·아이콘으로 가른다")
+    for i, (name, hx) in enumerate(cats):
+        cL, cC, ch = rgb_to_oklch(hex_to_rgb(hx))
+        cat_out[name] = (hx, push_until(hx, light_bgs, TEXT, -1), push_until(hx, dark_bgs, TEXT, +1))
+        if not CAT_L[0] <= cL <= CAT_L[1] or cC > CAT_C_MAX:
+            notes.append(f"범주 {name} {hx} 가 띠(L {CAT_L[0]}–{CAT_L[1]}, C ≤{CAT_C_MAX}) 밖이다(L {cL:.2f} C {cC:.2f}). 신호나 key 처럼 튄다")
+        for n2, h2 in sig_hues.items():
+            if hue_gap(ch, h2) < SIGNAL_NEAR:
+                notes.append(f"범주 {name}(hue {ch:.0f}) 가 신호 {n2}(hue {h2:.0f}) 와 {hue_gap(ch, h2):.0f}° 차이다. 종류가 상태로 읽힌다")
+        for name2, hx2 in cats[i + 1:]:
+            h2 = rgb_to_oklch(hex_to_rgb(hx2))[2]
+            if hue_gap(ch, h2) < CAT_NEAR:
+                notes.append(f"범주 {name} 와 {name2} 가 {hue_gap(ch, h2):.0f}° 차이다. {CAT_NEAR}° 이상 벌린다")
+
     return {
         "key": key, "oklch": (kL, kC, kh), "page": page, "paper": paper,
         "page_dark": page_dark, "paper_dark": paper_dark,
@@ -217,15 +242,15 @@ def derive(key, hues=None, signals=None, orb_alpha=0.36, page=None, paper=None,
         "light": {"key": key, "key-on": on, "key-ink": key_ink, "key-soft": rgba(key, 0.1)},
         "dark": {"key": key_d, "key-on": on_d, "key-ink": key_ink_d, "key-soft": rgba(key_ink_d, 0.16)},
         "key_for_white": for_white, "pastels": pastels, "orb_alpha": orb_alpha,
-        "floor": {"면": floor(light_bgs), "유리": floor(glass_bgs), "오브": floor(orb_bgs)},
-        "shadow": shadow, "signals": sig_out, "notes": notes,
+        "floor": {"면": floor(light_bgs), "유리": floor(glass_bgs), "오브·배경": floor(orb_bgs)},
+        "shadow": shadow, "signals": sig_out, "categories": cat_out, "notes": notes,
     }
 
 
 # 4. 출력 -------------------------------------------------------------------
 
 
-def to_css(d):
+def to_css(d, light_only=False):
     lb = [d["page"], d["paper"]]
     db = [d["page_dark"], d["paper_dark"]]
     L, C, h = d["oklch"]
@@ -248,6 +273,9 @@ def to_css(d):
         out += [f"  --{name}: {hx}; /* 면 위 {worst(hx, lb):.1f}:1 */",
                 f"  --{name}-ink: {s_ink}; /* 면 위 {worst(s_ink, lb):.1f}:1 */",
                 f"  --{name}-soft: {rgba(hx, 0.1)};"]
+    for name, (hx, c_ink, _) in d["categories"].items():
+        out += [f"  --cat-{name}: {hx}; /* 채움. 면과 {worst(hx, lb):.1f}:1 */",
+                f"  --cat-{name}-ink: {c_ink}; /* 글자·작은 표시. 면 위 {worst(c_ink, lb):.1f}:1 */"]
     names = ["a", "b", "c", "d", "e", "f", "g", "h"]
     for n, p in zip(names, d["pastels"]):
         out.append(f"  --orb-{n}: {triplet(p)}; /* {p} */")
@@ -256,7 +284,11 @@ def to_css(d):
     out += [f"  --shadow-rest: 0 1px 2px {rgba(sh, 0.04)}, 0 12px 32px -20px {rgba(sh, 0.16)}; /* 놓인 카드·유리 */",
             f"  --shadow-float: 0 2px 6px {rgba(sh, 0.06)}, 0 12px 28px -8px {rgba(sh, 0.22)}; /* 떠 있는 것: 지도 위 버튼, 토스트 */",
             f"  --shadow-overlay: 0 8px 24px -4px {rgba(sh, 0.18)}, 0 32px 64px -24px {rgba(sh, 0.32)}; /* 시트·팝오버 */"]
+    out.append("  color-scheme: light;" if light_only else "  color-scheme: light dark;")
     out.append("}")
+    if light_only:
+        out.append("")
+        return _tail(d, out)
     out += ["", "@media (prefers-color-scheme: dark) {", "  :root {",
             f"    --page: {d['page_dark']};", f"    --paper: {d['paper_dark']};"]
     for k in (900, 800, 700, 600, 500, 400):
@@ -272,14 +304,20 @@ def to_css(d):
     for name, (hx, _, s_ink_d) in d["signals"].items():
         out += [f"    --{name}: {s_ink_d};", f"    --{name}-ink: {s_ink_d}; /* 면 위 {worst(s_ink_d, db):.1f}:1 */",
                 f"    --{name}-soft: {rgba(s_ink_d, 0.16)};"]
+    for name, (hx, _, c_ink_d) in d["categories"].items():
+        out += [f"    --cat-{name}: {hx};", f"    --cat-{name}-ink: {c_ink_d}; /* 면 위 {worst(c_ink_d, db):.1f}:1 */"]
     out.append(f"    --orb-alpha: {round(d['orb_alpha'] * 0.25, 2):g}; /* 라이트의 1/4 (바르셀로나 0.6 → 0.15) */")
     out += ["    --shadow-rest: 0 12px 32px -20px rgba(0, 0, 0, 0.6);",
             "    --shadow-float: 0 12px 28px -8px rgba(0, 0, 0, 0.6);",
             "    --shadow-overlay: 0 32px 64px -24px rgba(0, 0, 0, 0.7);"]
     out += ["  }", "}", ""]
-    fl = ", ".join(f"{k} --ink-{v}" if v else f"{k} 없음(orb-alpha 를 낮춘다)" for k, v in d["floor"].items())
-    out.append(f"/* 보조 글자 하한(4.5:1): {fl}. 오브는 파스텔을 alpha {d['orb_alpha']:g} 로 page 에 얹은 가장 나쁜 자리,"
-               f" 유리는 그 위 흰 {GLASS_A:g} */")
+    return _tail(d, out)
+
+
+def _tail(d, out):
+    fl = ", ".join(f"{k} --ink-{v}" if v else f"{k} 없음(진하기를 낮추거나 글자를 면에 올린다)" for k, v in d["floor"].items())
+    out.append(f"/* 보조 글자 하한(4.5:1): {fl}. 오브·배경은 파스텔을 alpha {d['orb_alpha']:g} 로 page 에 얹은 자리와"
+               f" --backdrop 색 중 가장 나쁜 곳, 유리는 그 위 흰 {GLASS_A:g} */")
     if d["light"]["key-on"] != "#FFFFFF" or contrast(d["key"], "#FFFFFF") < TEXT:
         out.append(f"/* 흰 글자를 쓰고 싶으면 key 를 {d['key_for_white']} 로 내린다 (흰 글자 {contrast(d['key_for_white'], '#FFFFFF'):.1f}:1) */")
     for n in d["notes"]:
@@ -300,6 +338,11 @@ def main(argv=None):
     ap.add_argument("key", help="키컬러 hex, 예: '#2C2A72'")
     ap.add_argument("--signal", action="append", default=[], metavar="이름=hex",
                     help="의미색·도메인 상태색. 예: warn=#B3261E up=#FF6B5A down=#5C66BD")
+    ap.add_argument("--category", action="append", default=[], metavar="이름=hex",
+                    help="범주색(종류 구분). 예: weed=#AFDA97 study=#FDB0D4. 신호와 따로 검사한다")
+    ap.add_argument("--backdrop", action="append", default=[], metavar="hex",
+                    help="글자가 바로 놓이는 정체성 배경색(하늘, 풀밭). 글자 하한 계산에 넣는다")
+    ap.add_argument("--light-only", action="store_true", help="다크 블록을 내지 않는다")
     ap.add_argument("--hues", help="컨셉이 정한 장식 hue 목록(OKLCH 각도, 쉼표). 비우면 키 hue ±30°, ±60°")
     ap.add_argument("--orb-alpha", type=float, default=0.36,
                     help="오브 한가운데의 실제 불투명도(그라디언트 알파 × 층 알파). 기본 0.36 = 0.6 × 0.6")
@@ -311,11 +354,13 @@ def main(argv=None):
     try:
         signals = dict(s.split("=", 1) for s in a.signal)
         hues = [float(x) for x in a.hues.split(",")] if a.hues else None
-        d = derive(a.key, hues, signals, a.orb_alpha, a.page, a.paper, a.page_dark, a.paper_dark)
+        categories = dict(s.split("=", 1) for s in a.category)
+        d = derive(a.key, hues, signals, a.orb_alpha, a.page, a.paper, a.page_dark, a.paper_dark,
+                   categories, a.backdrop)
     except ValueError as e:
         print(f"입력 오류: {e}", file=sys.stderr)
         return 2
-    print(to_css(d))
+    print(to_css(d, a.light_only))
     return 0
 
 

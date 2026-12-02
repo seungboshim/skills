@@ -104,7 +104,26 @@ assert "@media (prefers-color-scheme: dark)" not in css and "color-scheme: light
 assert "--cat-weed-ink:" in css and "보조 글자 하한" in css
 assert "@media (prefers-color-scheme: dark)" in to_css(derive("#3A2F2C"))
 
-# 14. 잘못된 입력은 종료 코드 2
+# 14. 정체성 배경을 주면 범주 -ink 는 그 배경 위에서도 4.5:1 (치이카와 2차: 종이 기준만이면 3.2–3.9:1)
+SKY, GRASS = "#D6ECF7", "#BFE0AC"
+CATS2 = {"weed": "#A2D488", "study": "#F6B3C4", "hunt": "#F5AB73", "play": "#C3B5F0"}
+d = derive("#3A2F2C", categories=CATS2, backdrops=[SKY, GRASS])
+for name, (_, c_ink, _) in d["categories"].items():
+    assert worst(c_ink, [d["page"], d["paper"], SKY, GRASS]) >= TEXT, name
+paper_only = derive("#3A2F2C", categories=CATS2)["categories"]["weed"][1]
+assert worst(paper_only, [SKY, GRASS]) < TEXT  # 배경을 안 주면 예전처럼 종이 기준이라 모자란다
+css = to_css(d, light_only=True)
+assert "배경 위" in css
+
+# 15. 오브를 안 쓰는 구성: 무채색 키 확인이 안 뜨고 오브 토큰도 없다
+for d in (derive("#3A2F2C", backdrops=[SKY]), derive("#3A2F2C", orbs=False)):
+    assert not any("무채색" in n for n in d["notes"]) and d["pastels"] == []
+    assert "--orb-alpha" not in to_css(d)
+assert any("무채색" in n for n in derive("#3A2F2C")["notes"])          # 오브 구성이면 그대로 뜬다
+assert derive("#3A2F2C", hues=[135], backdrops=[SKY])["pastels"]     # hue 를 주면 오브를 쓴다
+assert list(derive("#3A2F2C", orbs=False)["floor"]) == ["면"]
+
+# 16. 잘못된 입력은 종료 코드 2
 assert main(["#12"]) == 2 and main(["check", "#fff"]) == 2
 
 print("ok: derive_palette 자체 검사 통과")

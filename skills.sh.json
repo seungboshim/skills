@@ -22,7 +22,8 @@
       "title": "Design Systems",
       "description": "Design system tooling and refactoring guides for frontend projects.",
       "skills": [
-        "tailwind-design-system"
+        "tailwind-design-system",
+        "refined-ui"
       ]
     },
     {

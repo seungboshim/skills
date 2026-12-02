@@ -80,6 +80,15 @@ Tailwind CSS와 Next.js 프로젝트에서 디자인 시스템을 만들거나 �
 - 새 프로젝트와 기존 프로젝트를 모두 지원합니다.
 - 디자인 토큰을 제대로 쓰고 있는지 계속 점검합니다.
 
+### refined-ui
+
+키컬러 하나와 컨셉 한 줄을 받아, 그 위에서 세련돼 보이는 UI 를 일관되게 뽑습니다.
+
+- 무슨 색, 무슨 분위기인지는 정해 주지 않습니다. 받은 테마를 토큰·면·글자·모션으로 옮기는 규칙입니다.
+- 키컬러에서 key·key-on·key-ink·key-soft 와 다크 값을 WCAG 대비(본문 4.5:1, 큰 글자·아이콘 3:1)로 계산하는 스크립트가 들어 있습니다. 표준 라이브러리만 씁니다.
+- 키 쪽으로 물든 먹색 단계, 의미색 규율, 막·유리·종이 면 단계, 빈 상태·로딩·에러 패턴까지 같은 규칙으로 맞춥니다.
+- 바르셀로나 여행 앱과 FC온라인 시세 앱에서 손으로 정했던 값을 계산 규칙으로 바꿨습니다.
+
 ### truman
 
 오늘 하루 개발한 흔적을 3인칭 관찰 예능 내레이션 에피소드로 만듭니다.
@@ -144,6 +153,7 @@ Claude Code에서만 동작합니다. 스킬을 하나씩 골라 설치하고, `
 /plugin install worklog@seungboshim-skills
 /plugin install handoff@seungboshim-skills
 /plugin install tailwind-design-system@seungboshim-skills
+/plugin install refined-ui@seungboshim-skills
 /plugin install truman@seungboshim-skills
 /plugin install date-sim@seungboshim-skills
 /plugin install prompt-mbti@seungboshim-skills

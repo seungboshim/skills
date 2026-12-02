@@ -75,6 +75,14 @@ Tailwind CSS + Next.js 项目的设计系统构建器与重构指南。
 - 同时支持新项目 (Phase 0: 设计提示) 与现有项目 (Phase 1: style audit)
 - 用于设计令牌合规的 ongoing audit 模式
 
+### refined-ui
+
+只需一个主色和一句概念，就能在其上一致地做出显得精致的 UI。
+
+- 不替你决定颜色和氛围，而是把给定主题落实到 token、表面、文字和动效的规则
+- 附带仅用标准库的脚本，按 WCAG 对比度 (正文 4.5:1，大字与图标 3:1) 从主色推导 key / key-on / key-ink / key-soft 及暗色值
+- 涵盖偏向主色的墨色阶、语义色规则、veil / glass / paper 表面层级，以及空状态、加载、错误模式
+
 ### truman
 
 把今天的开发痕迹做成第三人称观察类纪录片剧集。
@@ -130,6 +138,7 @@ Tailwind CSS + Next.js 项目的设计系统构建器与重构指南。
 /plugin install worklog@seungboshim-skills
 /plugin install handoff@seungboshim-skills
 /plugin install tailwind-design-system@seungboshim-skills
+/plugin install refined-ui@seungboshim-skills
 /plugin install truman@seungboshim-skills
 /plugin install date-sim@seungboshim-skills
 /plugin install prompt-mbti@seungboshim-skills

@@ -77,6 +77,14 @@ Tailwind CSS + Next.js プロジェクト向けのデザインシステム ビ�
 - 新規プロジェクト (Phase 0: デザインプロンプティング) と既存プロジェクト (Phase 1: style audit) の両方をサポート
 - デザイントークン遵守のための ongoing audit モード
 
+### refined-ui
+
+キーカラー 1 つとコンセプト 1 行から、洗練されて見える UI を一貫して作ります。
+
+- 色や雰囲気そのものは決めません。受け取ったテーマをトークン・面・文字・モーションに落とす規則です
+- キーカラーから key / key-on / key-ink / key-soft とダーク値を WCAG コントラスト (本文 4.5:1、大きい文字・アイコン 3:1) で計算するスクリプト付き。標準ライブラリのみ
+- キー寄りに色づいた墨色の階調、意味色の規律、veil / glass / paper の面、空状態・ローディング・エラーのパターンまで揃えます
+
 ### truman
 
 今日の開発の痕跡を三人称の観察ドキュメンタリー風エピソードに仕上げる。
@@ -132,6 +140,7 @@ Claude Code 専用です。スキルを個別に選んで導入し、`/plugin` �
 /plugin install worklog@seungboshim-skills
 /plugin install handoff@seungboshim-skills
 /plugin install tailwind-design-system@seungboshim-skills
+/plugin install refined-ui@seungboshim-skills
 /plugin install truman@seungboshim-skills
 /plugin install date-sim@seungboshim-skills
 /plugin install prompt-mbti@seungboshim-skills

@@ -77,6 +77,14 @@ Design system builder and refactorer for Tailwind CSS + Next.js projects.
 - Supports new projects (Phase 0: design prompting) and existing projects (Phase 1: style audit)
 - Ongoing audit mode for design token compliance
 
+### refined-ui
+
+Takes one key color and a one-line concept, and turns them into a UI that reads as refined.
+
+- Does not pick the theme for you. It is the rule set for carrying a given theme into tokens, surfaces, type, and motion
+- Ships a stdlib-only script that derives key / key-on / key-ink / key-soft and dark values from the key color against WCAG contrast (4.5:1 text, 3:1 large text and icons)
+- Covers key-tinted neutral ink steps, semantic color discipline, veil / glass / paper surfaces, and empty, loading, and error patterns
+
 ### truman
 
 Turns today's development trail into a third-person observational-documentary episode.
@@ -132,6 +140,7 @@ Claude Code only. Pick skills individually and toggle them with `/plugin`.
 /plugin install worklog@seungboshim-skills
 /plugin install handoff@seungboshim-skills
 /plugin install tailwind-design-system@seungboshim-skills
+/plugin install refined-ui@seungboshim-skills
 /plugin install truman@seungboshim-skills
 /plugin install date-sim@seungboshim-skills
 /plugin install prompt-mbti@seungboshim-skills

@@ -137,6 +137,24 @@
       ]
     },
     {
+      "name": "refined-ui",
+      "source": "./skills/refined-ui",
+      "description": "키컬러 하나와 컨셉 한 줄에서 세련돼 보이는 UI 를 뽑는다. key·key-ink·다크 값을 WCAG 대비로 계산하고, 물든 먹색 단계·의미색 규율·면 단계·모션·상태 패턴을 같은 규칙으로 맞춘다.",
+      "version": "1.0.0",
+      "author": {
+        "name": "seungboshim"
+      },
+      "category": "design",
+      "tags": [
+        "design",
+        "color",
+        "tokens",
+        "wcag",
+        "dark-mode",
+        "korean"
+      ]
+    },
+    {
       "name": "truman",
       "source": "./skills/truman",
       "displayName": "트루먼씨",

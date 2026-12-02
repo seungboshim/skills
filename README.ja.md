@@ -151,6 +151,18 @@ Tailwind CSS + Next.js プロジェクト向けのデザインシステム ビ�
 
 詳しくは [skills/creative-web/SKILL.md](skills/creative-web/SKILL.md) にあります。
 
+### session-move
+
+リポジトリのフォルダを移動・改名したあとも、古いパスに溜まった Claude・Codex・opencode の会話を新しいパスで続けられるようにします。
+
+- 3つのツールはどれも会話をフォルダのパスで束ねるため、フォルダが変わると `--continue` や `resume` で古い会話が見つかりません。
+- `scan` で origin URL と最初のコミットハッシュを照合し、古いパスと新しいパスの組を探します。
+- `move --dry-run` で変更内容を先に見せ、確認してから実際に移します。
+- Claude の会話はコピーし、Codex・opencode の記録は新しいパスに書き換えます。書き換え前の原本は別にバックアップします。
+- 仮の HOME で3つのツールの保存先を再現する回帰テスト（`test-session-move.sh`）が付いています。
+
+詳しくは [skills/session-move/SKILL.md](skills/session-move/SKILL.md) にあります。
+
 ---
 
 ## インストール
@@ -175,6 +187,7 @@ Claude Code 専用です。スキルを個別に選んで導入し、`/plugin` �
 /plugin install harness-audit@seungboshim-skills
 /plugin install korean-landing@seungboshim-skills
 /plugin install creative-web@seungboshim-skills
+/plugin install session-move@seungboshim-skills
 ```
 
 ### skills.sh から導入

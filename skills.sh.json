@@ -16,7 +16,8 @@
         "daily",
         "worklog",
         "handoff",
-        "harness-audit"
+        "harness-audit",
+        "session-move"
       ]
     },
     {

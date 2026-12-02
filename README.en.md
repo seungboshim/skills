@@ -151,6 +151,18 @@ Plans and builds interaction-led pages — personal sites, portfolios, event lan
 
 See [skills/creative-web/SKILL.md](skills/creative-web/SKILL.md) for details.
 
+### session-move
+
+After you move or rename a repo folder, carries the Claude, Codex, and opencode conversations stored under the old path over to the new one.
+
+- All three tools key conversations by folder path, so `--continue` and `resume` lose them once the folder changes.
+- `scan` pairs old and new paths by origin URL and first commit hash.
+- `move --dry-run` shows what will change before anything is touched.
+- Claude conversations are copied; Codex and opencode records are rewritten to the new path. Originals are backed up first.
+- Ships a regression test (`test-session-move.sh`) that fakes all three tools' stores in a throwaway HOME.
+
+See [skills/session-move/SKILL.md](skills/session-move/SKILL.md) for details.
+
 ---
 
 ## Installation
@@ -175,6 +187,7 @@ Claude Code only. Pick skills individually and toggle them with `/plugin`.
 /plugin install harness-audit@seungboshim-skills
 /plugin install korean-landing@seungboshim-skills
 /plugin install creative-web@seungboshim-skills
+/plugin install session-move@seungboshim-skills
 ```
 
 ### Install via skills.sh

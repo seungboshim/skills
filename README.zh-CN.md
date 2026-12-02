@@ -149,6 +149,18 @@ Tailwind CSS + Next.js 项目的设计系统构建器与重构指南。
 
 详细说明见 [skills/creative-web/SKILL.md](skills/creative-web/SKILL.md)。
 
+### session-move
+
+移动或重命名仓库文件夹后，把旧路径下积累的 Claude、Codex、opencode 对话接到新路径上继续使用。
+
+- 三个工具都按文件夹路径归档对话，文件夹一变，`--continue` 和 `resume` 就找不到旧对话。
+- `scan` 通过 origin URL 和首个提交哈希匹配旧路径与新路径。
+- `move --dry-run` 先展示将要改动的内容，确认后再实际迁移。
+- Claude 对话采用复制，Codex、opencode 记录改写为新路径。改写前的原件会另行备份。
+- 附带回归测试（`test-session-move.sh`），在临时 HOME 中模拟三个工具的存储。
+
+详细说明见 [skills/session-move/SKILL.md](skills/session-move/SKILL.md)。
+
 ---
 
 ## 安装
@@ -173,6 +185,7 @@ Tailwind CSS + Next.js 项目的设计系统构建器与重构指南。
 /plugin install harness-audit@seungboshim-skills
 /plugin install korean-landing@seungboshim-skills
 /plugin install creative-web@seungboshim-skills
+/plugin install session-move@seungboshim-skills
 ```
 
 ### 通过 skills.sh 安装

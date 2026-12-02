@@ -259,6 +259,23 @@
         "landing-page",
         "korean"
       ]
+    },
+    {
+      "name": "session-move",
+      "source": "./skills/session-move",
+      "description": "Carries Claude, Codex, and opencode conversations over to a repo's new path after you move or rename its folder. Pairs old and new paths by origin URL and first commit, dry-runs first, and backs up originals.",
+      "version": "1.0.0",
+      "author": {
+        "name": "seungboshim"
+      },
+      "category": "workflow",
+      "tags": [
+        "workflow",
+        "session",
+        "migration",
+        "codex",
+        "opencode"
+      ]
     }
   ]
 }

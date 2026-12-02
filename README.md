@@ -161,6 +161,18 @@ Tailwind CSS와 Next.js 프로젝트에서 디자인 시스템을 만들거나 �
 
 자세한 설명은 [skills/creative-web/SKILL.md](skills/creative-web/SKILL.md)에 있습니다.
 
+### session-move
+
+repo 폴더를 옮기거나 이름을 바꾼 뒤에도 옛 경로에 쌓인 Claude·Codex·opencode 대화를 새 경로에서 이어 씁니다.
+
+- 세 도구 모두 대화를 폴더 경로로 묶어서, 폴더가 바뀌면 `--continue` 나 `resume` 이 옛 대화를 못 찾습니다.
+- `scan` 으로 origin URL과 첫 커밋 해시를 맞춰 옛 경로와 새 경로의 짝을 찾습니다.
+- `move --dry-run` 으로 바뀔 내용을 먼저 보여 주고, 확인한 뒤에 실제로 옮깁니다.
+- Claude 대화는 복사하고, Codex·opencode 기록은 새 경로로 바꿉니다. 고치기 전 원본은 따로 백업합니다.
+- 가짜 HOME 에서 세 도구 저장소를 흉내 내는 회귀 테스트(`test-session-move.sh`)가 함께 있습니다.
+
+자세한 설명은 [skills/session-move/SKILL.md](skills/session-move/SKILL.md)에 있습니다.
+
 ---
 
 ## 설치
@@ -186,6 +198,7 @@ Claude Code에서만 동작합니다. 스킬을 하나씩 골라 설치하고, `
 /plugin install harness-audit@seungboshim-skills
 /plugin install korean-landing@seungboshim-skills
 /plugin install creative-web@seungboshim-skills
+/plugin install session-move@seungboshim-skills
 ```
 
 ### skills.sh로 설치

@@ -1,6 +1,6 @@
 ---
 name: handoff
-description: 컨텍스트가 다 차기 전에 핸드오프 문서를 만들고, /clear 뒤 새 세션에 그 문서를 건넨다. 자동 요약(compact)에 맡기지 않고 직접 정리한 문서로 다음 세션을 시작할 때 쓴다. 트리거는 "/handoff", "핸드오프", "핸드오프 문서 써줘", "컨텍스트 정리하고 clear 할게", "세션 넘길 준비", "지금 상태 정리해줘", "context handoff", "prepare to clear". Stop 훅이 30·35%에서 조용히 준비하라고 하거나 80%를 넘었다고 알릴 때도 이 스킬을 따른다.
+description: 컨텍스트가 다 차기 전에 핸드오프 문서를 만들고, /clear 뒤 새 세션에 그 문서를 건넨다. 자동 요약(compact)에 맡기지 않고 직접 정리한 문서로 다음 세션을 시작할 때 쓴다. 트리거는 "/handoff", "핸드오프", "핸드오프 문서 써줘", "컨텍스트 정리하고 clear 할게", "세션 넘길 준비", "지금 상태 정리해줘", "context handoff", "prepare to clear". Stop 훅이 자동 압축 직전에 조용히 준비하라고 하거나 80%를 넘었다고 알릴 때도 이 스킬을 따른다.
 ---
 
 # Handoff
@@ -10,9 +10,10 @@ description: 컨텍스트가 다 차기 전에 핸드오프 문서를 만들고,
 
 ## 언제 돌아가나
 
-- **조용한 준비 (30·35%)**: Stop 훅이 문서를 쓰거나 갱신하라고 지시한다. 400k 자동 압축이
-  돌기 전에 문서를 마련해 두려는 단계라 사용자에게 알리지 않는다. 문서 파일만 쓰고, 답에
-  핸드오프나 `/clear` 얘기를 덧붙이지 말고 턴을 끝낸다.
+- **조용한 준비 (압축 창 -10%p, -5%p)**: Stop 훅이 문서를 쓰거나 갱신하라고 지시한다. 자동
+  압축이 돌기 전에 문서를 마련해 두려는 단계라 사용자에게 알리지 않는다. 문서 파일만 쓰고,
+  답에 핸드오프나 `/clear` 얘기를 덧붙이지 말고 턴을 끝낸다. 1M 모델에 창 400k 면 30·35%다.
+  자동 압축이 꺼져 있으면 이 단계는 없다.
 - **알림 (80% 이상)**: 문서를 쓰고 사용자에게 `/clear` 를 권한다. 그 뒤로도 85·90·95%를
   넘길 때마다 다시 지시하니, `/clear` 를 미뤄도 문서가 낡지 않는다. 자동 압축을 끄거나
   한계를 늘려 둔 세션에서만 여기까지 온다.
@@ -76,9 +77,17 @@ SessionStart 훅은 4,000자를 넘는 문서를 줄 단위로 잘라 넣고, �
 
 ## 설정
 
-- 기준점: `hooks/handoff.py` 의 `PREPARE_AT` (조용한 준비, 기본 30·35%), `NOTIFY_AT`
-  (알림 시작, 기본 80%), `REWRITE_STEP` (알림 뒤 갱신 간격, 기본 5%). 모두 컨텍스트 한계 대비
-  비율이다. 1M 모델이면 30% 는 300k 다
+- 기준점: `hooks/handoff.py` 의 `PREPARE_BEFORE` (압축 창보다 얼마나 앞에서 준비하나, 기본
+  10·5%p), `NOTIFY_AT` (알림 시작, 기본 80%), `REWRITE_STEP` (알림 뒤 갱신 간격, 기본 5%).
+  모두 컨텍스트 한계 대비 비율이다. 준비 지점이 80% 이상이면 버리고 알림 흐름에 맡긴다
+- 압축 창은 Claude Code 와 같은 곳에서 읽는다. 순서대로 env `DISABLE_AUTO_COMPACT`·
+  `DISABLE_COMPACT` (꺼짐), `autoCompactEnabled: false` (꺼짐), env
+  `CLAUDE_CODE_AUTO_COMPACT_WINDOW`, settings 의 `modelSettings.<모델>.autoCompactWindow`,
+  `autoCompactWindow` 다. settings 는 `.claude/settings.local.json` > `.claude/settings.json` >
+  `~/.claude/settings.json` 순으로 본다
+- 값이 없거나 `"auto"` 면 `DEFAULT_COMPACT_WINDOW` (400k)로 본다. `"auto"` 창은 서버가 모델별로
+  정해 내려주는 값이라 훅이 읽을 수 없다. 정확히 맞추려면 settings.json 에
+  `"autoCompactWindow": 400000` 처럼 숫자로 적어 둔다
 - 주입 상한: `MAX_INJECT_CHARS` (기본 4,000자)
 - 자동 요약을 끄고 핸드오프에만 맡기려면 settings.json 에 `"autoCompactEnabled": false`
 - 판정 로직 점검: `python3 hooks/handoff.py selftest`

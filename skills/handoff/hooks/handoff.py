@@ -11,15 +11,18 @@ import json
 import os
 import sys
 
-# 400k 자동 압축 앞에서 문서가 준비돼 있게 30·35% 에 미리 쓴다. 사용자에게는 알리지 않는다
-PREPARE_AT = (0.30, 0.35)
+# 자동 압축 창보다 이만큼(한계 대비 비율) 앞에서 문서를 미리 쓴다. 사용자에게는 알리지 않는다.
+# 1M 모델에 창 400k 면 30·35% 다
+PREPARE_BEFORE = (0.10, 0.05)
+# 창 크기를 설정에서 못 읽으면 이 값으로 본다. "auto" 창은 서버가 정해 파일에 안 남는다
+DEFAULT_COMPACT_WINDOW = 400_000
 NOTIFY_AT = 0.80      # 여기부터는 문서를 쓰고 사용자에게 /clear 를 권한다
 REWRITE_STEP = 0.05   # NOTIFY_AT 뒤로 이만큼 찰 때마다 다시 쓴다 (85·90·95%)
 TAIL_BYTES = 1 << 20  # transcript 끝에서 이만큼만 읽는다. 마지막 usage 만 필요하다
 # 주입 상한. 문서 형식 상한(3,000자)에 여유를 둔 값. 넘으면 잘라 넣고 원본 경로를 남긴다
 MAX_INJECT_CHARS = 4000
 
-CHECKPOINTS = PREPARE_AT + tuple(
+NOTIFY_POINTS = tuple(
     round(NOTIFY_AT + i * REWRITE_STEP, 4)
     for i in range(int(round((1 - NOTIFY_AT) / REWRITE_STEP)))
 )
@@ -68,8 +71,70 @@ def limit_for(model, used):
     return WIDE_LIMIT
 
 
+def parse_window(value):
+    """400000, "400000", "400k" 를 토큰 수로. "auto" 나 못 읽는 값은 None."""
+    text = str(value).strip().lower()
+    scale = 1000 if text.endswith("k") else 1
+    try:
+        return int(float(text.rstrip("k")) * scale) or None
+    except ValueError:
+        return None
+
+
+def read_json(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def compact_window(model, cwd, home=None):
+    """자동 압축 창 크기. 꺼져 있으면 None, 켜져 있는데 크기를 모르면 DEFAULT_COMPACT_WINDOW.
+
+    env 가 가장 세고, 그 다음은 settings 우선순위(local > project > user) 순이다.
+    한 파일 안에서는 modelSettings.<모델>.autoCompactWindow 가 최상위 값을 이긴다.
+    """
+    env = os.environ
+    if env.get("DISABLE_AUTO_COMPACT") or env.get("DISABLE_COMPACT"):
+        return None
+    home = home or os.path.expanduser("~")
+    files = [read_json(os.path.join(cwd, ".claude", "settings.local.json")),
+             read_json(os.path.join(cwd, ".claude", "settings.json")),
+             read_json(os.path.join(home, ".claude", "settings.json")),
+             read_json(os.path.join(home, ".claude.json"))]  # /config 토글이 쓰는 곳
+    for data in files:
+        if "autoCompactEnabled" in data:
+            if data["autoCompactEnabled"] is False:
+                return None
+            break
+
+    if "CLAUDE_CODE_AUTO_COMPACT_WINDOW" in env:
+        return parse_window(env["CLAUDE_CODE_AUTO_COMPACT_WINDOW"]) or DEFAULT_COMPACT_WINDOW
+    for data in files:
+        per_model = data.get("modelSettings")
+        values = [v.get("autoCompactWindow") for k, v in per_model.items()
+                  if isinstance(v, dict) and model.startswith(k)] if isinstance(per_model, dict) else []
+        values.append(data.get("autoCompactWindow"))
+        for value in values:
+            if value is not None:
+                return parse_window(value) or DEFAULT_COMPACT_WINDOW
+    return DEFAULT_COMPACT_WINDOW
+
+
+def checkpoints(limit, window):
+    """문서를 쓸 기준점(한계 대비 비율). 압축 창 앞의 준비 지점 + 80% 부터의 알림 지점."""
+    prepare = ()
+    if window:
+        edge = min(window, limit)
+        prepare = tuple(sorted(round((edge - b * limit) / limit, 4) for b in PREPARE_BEFORE))
+        prepare = tuple(c for c in prepare if 0 < c < NOTIFY_AT)  # 80% 위는 알림 흐름에 맡긴다
+    return prepare + NOTIFY_POINTS
+
+
 def context_size(transcript):
-    """마지막 assistant usage 에서 (현재 컨텍스트 크기, 한계) 를 읽는다."""
+    """마지막 assistant usage 에서 (현재 컨텍스트 크기, 한계, 모델) 을 읽는다."""
     try:
         with open(transcript, "rb") as f:
             f.seek(0, os.SEEK_END)
@@ -93,7 +158,8 @@ def context_size(transcript):
         used = (usage.get("input_tokens", 0)
                 + usage.get("cache_creation_input_tokens", 0)
                 + usage.get("cache_read_input_tokens", 0))
-        return used, limit_for(message.get("model") or "", used)
+        model = message.get("model") or ""
+        return used, limit_for(model, used), model
     return None
 
 
@@ -106,13 +172,13 @@ def read_stamp(path):
         return 0
 
 
-def due(used, limit, stamp):
+def due(used, limit, stamp, points):
     """지금 문서를 (다시) 써야 하면 "prepare" 나 "notify", 아니면 None.
 
     넘긴 기준점 중 가장 높은 것을 지난번 갱신이 아직 못 넘었으면 쓴다.
     한 번에 여러 기준점을 뛰어넘어도 한 번만 쓴다.
     """
-    passed = [c for c in CHECKPOINTS if used >= limit * c]
+    passed = [c for c in points if used >= limit * c]
     if not passed:
         return None
     if stamp > used:
@@ -128,9 +194,11 @@ def stop(data):
     size = context_size(data.get("transcript_path") or "")
     if not size:
         return 0
-    used, limit = size
-    doc, tok = paths(data.get("cwd") or os.getcwd())
-    kind = due(used, limit, read_stamp(tok))
+    used, limit, model = size
+    cwd = data.get("cwd") or os.getcwd()
+    doc, tok = paths(cwd)
+    points = checkpoints(limit, compact_window(model, cwd))
+    kind = due(used, limit, read_stamp(tok), points)
     if not kind:
         return 0
 
@@ -203,7 +271,9 @@ def session_start(data):
 def selftest():
     import tempfile
 
-    os.environ.pop("HANDOFF_CONTEXT_LIMIT", None)
+    for key in ("HANDOFF_CONTEXT_LIMIT", "CLAUDE_CODE_AUTO_COMPACT_WINDOW",
+                "DISABLE_AUTO_COMPACT", "DISABLE_COMPACT"):
+        os.environ.pop(key, None)
     assert limit_for("claude-opus-5", 120_000) == WIDE_LIMIT
     assert limit_for("claude-sonnet-5", 120_000) == WIDE_LIMIT
     assert limit_for("claude-opus-4-6", 120_000) == WIDE_LIMIT
@@ -224,33 +294,44 @@ def selftest():
         wide_path = os.path.join(d, "wide.jsonl")
         with open(wide_path, "w") as f:
             f.write('{"type":"user"}\n' + wide + "\n")
-        assert context_size(wide_path) == (850050, WIDE_LIMIT), context_size(wide_path)
+        assert context_size(wide_path) == (850050, WIDE_LIMIT, "claude-opus-5"), context_size(wide_path)
 
         narrow_path = os.path.join(d, "narrow.jsonl")
         with open(narrow_path, "w") as f:
             f.write(narrow + "\n")
-        assert context_size(narrow_path) == (105, NARROW_LIMIT), context_size(narrow_path)
+        assert context_size(narrow_path) == (105, NARROW_LIMIT, "claude-haiku-4-5-20251001")
 
         assert context_size(os.path.join(d, "missing.jsonl")) is None
 
     assert first_heading("# 핸드오프: 훅 만들기\n\n## 다음\n") == "핸드오프: 훅 만들기"
     assert first_heading("제목 없는 본문\n") == ""
 
-    assert CHECKPOINTS == (0.30, 0.35, 0.80, 0.85, 0.90, 0.95), CHECKPOINTS
+    assert parse_window(400000) == 400_000
+    assert parse_window("400k") == 400_000
+    assert parse_window("auto") is None and parse_window("abc") is None
+
     limit = 1_000_000
-    assert due(290_000, limit, 0) is None                   # 29%: 아무것도 안 한다
-    assert due(300_000, limit, 0) == "prepare"              # 30%: 조용히 준비
-    assert due(340_000, limit, 300_000) is None             # 준비 직후
-    assert due(350_000, limit, 300_000) == "prepare"        # 35%: 한 번 더 갱신
-    assert due(600_000, limit, 350_000) is None             # 35~80% 사이는 조용하다
-    assert due(500_000, limit, 0) == "prepare"              # 여러 기준점을 건너뛰어도 한 번
-    assert due(800_000, limit, 350_000) == "notify"         # 80%: 알린다
-    assert due(850_000, limit, 0) == "notify"               # 처음 넘은 게 85% 여도 알린다
-    assert due(860_000, limit, 850_000) is None             # 갱신 직후. 1% 만 늘었다
-    assert due(900_000, limit, 850_000) == "notify"         # 5% 더 찼다
-    assert due(820_000, limit, 950_000) == "notify"         # compact 으로 줄었다. 기준을 버린다
-    assert due(310_000, limit, 380_000) == "prepare"        # 압축 뒤 다시 30% 를 넘었다
-    assert due(60_000, 200_000, 0) == "prepare"             # 200k 모델도 비율로 본다
+    p400 = checkpoints(limit, 400_000)
+    assert p400 == (0.30, 0.35, 0.80, 0.85, 0.90, 0.95), p400
+    assert checkpoints(limit, 600_000)[:2] == (0.50, 0.55)
+    assert checkpoints(limit, None) == NOTIFY_POINTS           # 자동 압축이 꺼져 있다
+    assert checkpoints(limit, limit) == NOTIFY_POINTS          # 창이 끝까지면 90·95% 는 알림에 맡긴다
+    assert checkpoints(200_000, 400_000) == NOTIFY_POINTS      # 창이 한계보다 크면 한계로 본다
+    assert checkpoints(200_000, 160_000)[:2] == (0.70, 0.75)
+
+    assert due(290_000, limit, 0, p400) is None                   # 29%: 아무것도 안 한다
+    assert due(300_000, limit, 0, p400) == "prepare"              # 30%: 조용히 준비
+    assert due(340_000, limit, 300_000, p400) is None             # 준비 직후
+    assert due(350_000, limit, 300_000, p400) == "prepare"        # 35%: 한 번 더 갱신
+    assert due(600_000, limit, 350_000, p400) is None             # 35~80% 사이는 조용하다
+    assert due(500_000, limit, 0, p400) == "prepare"              # 여러 기준점을 건너뛰어도 한 번
+    assert due(800_000, limit, 350_000, p400) == "notify"         # 80%: 알린다
+    assert due(850_000, limit, 0, p400) == "notify"               # 처음 넘은 게 85% 여도 알린다
+    assert due(860_000, limit, 850_000, p400) is None             # 갱신 직후. 1% 만 늘었다
+    assert due(900_000, limit, 850_000, p400) == "notify"         # 5% 더 찼다
+    assert due(820_000, limit, 950_000, p400) == "notify"         # compact 으로 줄었다. 기준을 버린다
+    assert due(310_000, limit, 380_000, p400) == "prepare"        # 압축 뒤 다시 30% 를 넘었다
+    assert due(60_000, 200_000, 0, checkpoints(200_000, 400_000)) is None  # 200k 는 알림만
 
     with tempfile.TemporaryDirectory() as d:
         os.makedirs(os.path.join(d, ".claude"))
@@ -268,6 +349,30 @@ def selftest():
         assert len(injected) < MAX_INJECT_CHARS + 300, len(injected)
         assert "주입 상한" in injected and doc in injected
         assert os.path.exists(doc)                          # compact 는 원본을 남긴다
+
+    with tempfile.TemporaryDirectory() as home, tempfile.TemporaryDirectory() as cwd:
+        user = os.path.join(home, ".claude", "settings.json")
+        proj = os.path.join(cwd, ".claude", "settings.json")
+        os.makedirs(os.path.dirname(user))
+        os.makedirs(os.path.dirname(proj))
+        assert compact_window("claude-opus-5", cwd, home) == DEFAULT_COMPACT_WINDOW
+        with open(user, "w") as f:
+            json.dump({"autoCompactWindow": "auto",
+                       "modelSettings": {"claude-opus-5": {"autoCompactWindow": 600000}}}, f)
+        assert compact_window("claude-opus-5-20261201", cwd, home) == 600_000  # 모델별 값이 이긴다
+        assert compact_window("claude-sonnet-5", cwd, home) == DEFAULT_COMPACT_WINDOW  # auto
+        with open(proj, "w") as f:
+            json.dump({"autoCompactWindow": 500000}, f)
+        assert compact_window("claude-opus-5", cwd, home) == 500_000      # project 가 user 를 이긴다
+        os.environ["CLAUDE_CODE_AUTO_COMPACT_WINDOW"] = "300k"
+        assert compact_window("claude-opus-5", cwd, home) == 300_000      # env 가 가장 세다
+        os.environ["DISABLE_AUTO_COMPACT"] = "1"
+        assert compact_window("claude-opus-5", cwd, home) is None
+        os.environ.pop("DISABLE_AUTO_COMPACT")
+        os.environ.pop("CLAUDE_CODE_AUTO_COMPACT_WINDOW")
+        with open(proj, "w") as f:
+            json.dump({"autoCompactEnabled": False}, f)
+        assert compact_window("claude-opus-5", cwd, home) is None
     print("ok")
     return 0
 

@@ -107,7 +107,7 @@
     {
       "name": "handoff",
       "source": "./skills/handoff",
-      "description": "Context handoff before /clear — writes a handoff doc once context passes 80%, rewrites it every 5% after, and hands it to the next session on SessionStart with a visible notice. Ships Stop + SessionStart hooks.",
+      "description": "Context handoff before /clear — quietly prepares a short handoff doc at 30% and 35% context, notifies and rewrites it from 80% every 5%, and hands it to the next session on SessionStart with a visible notice. Ships Stop + SessionStart hooks.",
       "version": "1.2.0",
       "author": {
         "name": "seungboshim"

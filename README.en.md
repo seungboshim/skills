@@ -62,10 +62,11 @@ Post-work documentation ritual — a concise release-note patch note + feature-s
 
 ### handoff
 
-Writes a handoff document once context passes 80%, then hands it to the next session after `/clear`.
+Quietly prepares a short handoff document at 30% and 35% context, and recommends `/clear` from 80%. Hands the document to the next session after compact or `/clear`.
 
-- Starts the next session from a document you curated, not an auto-generated compact summary
-- Rewrites the document every time you cross 85%, 90%, or 95% — a late cleanup still leaves it current
+- Keeps the document under 40 lines / 3,000 chars, so injecting it after a compact doesn't refill the context
+- The 30/35% preparation is silent; the user is only notified at 80% and above
+- Past 80%, rewrites the document every time you cross 85%, 90%, or 95% — a late cleanup still leaves it current
 - Refreshes on demand via `/handoff`
 - Ships with Stop and SessionStart hooks — automatic detection only works when installed as a Claude Code plugin
 

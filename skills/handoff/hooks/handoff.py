@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """컨텍스트가 차면 핸드오프 문서를 쓰게 하고, clear/compact 뒤 새 세션에 건넨다.
 
-  handoff.py stop           Stop hook. 임계를 넘으면 exit 2 로 문서 작성을 지시한다
+  handoff.py stop           Stop hook. 기준점을 넘으면 exit 2 로 문서 작성을 지시한다.
+                            30·35% 는 조용히 준비만, 80% 부터 사용자에게 /clear 를 권한다
   handoff.py session-start  SessionStart hook. source 가 clear/compact 이면 문서를 주입한다
   handoff.py selftest       판정 로직 자체 점검
 """
@@ -10,9 +11,18 @@ import json
 import os
 import sys
 
-THRESHOLD = 0.80      # 이 비율을 넘으면 핸드오프 문서를 만든다
-REWRITE_STEP = 0.05   # 지난 갱신 후 이만큼 더 차면 다시 쓴다
+# 400k 자동 압축 앞에서 문서가 준비돼 있게 30·35% 에 미리 쓴다. 사용자에게는 알리지 않는다
+PREPARE_AT = (0.30, 0.35)
+NOTIFY_AT = 0.80      # 여기부터는 문서를 쓰고 사용자에게 /clear 를 권한다
+REWRITE_STEP = 0.05   # NOTIFY_AT 뒤로 이만큼 찰 때마다 다시 쓴다 (85·90·95%)
 TAIL_BYTES = 1 << 20  # transcript 끝에서 이만큼만 읽는다. 마지막 usage 만 필요하다
+# 주입 상한. 문서 형식 상한(3,000자)에 여유를 둔 값. 넘으면 잘라 넣고 원본 경로를 남긴다
+MAX_INJECT_CHARS = 4000
+
+CHECKPOINTS = PREPARE_AT + tuple(
+    round(NOTIFY_AT + i * REWRITE_STEP, 4)
+    for i in range(int(round((1 - NOTIFY_AT) / REWRITE_STEP)))
+)
 
 # 요즘 모델은 대부분 1M 이다. Fable 5, Mythos 5, Opus 5, Opus 4.6~4.8,
 # Sonnet 5, Sonnet 4.6 이 전부 1M 이라 이쪽을 기본으로 잡는다
@@ -97,12 +107,19 @@ def read_stamp(path):
 
 
 def due(used, limit, stamp):
-    """지금 핸드오프 문서를 (다시) 써야 하나."""
-    if used < limit * THRESHOLD:
-        return False
+    """지금 문서를 (다시) 써야 하면 "prepare" 나 "notify", 아니면 None.
+
+    넘긴 기준점 중 가장 높은 것을 지난번 갱신이 아직 못 넘었으면 쓴다.
+    한 번에 여러 기준점을 뛰어넘어도 한 번만 쓴다.
+    """
+    passed = [c for c in CHECKPOINTS if used >= limit * c]
+    if not passed:
+        return None
     if stamp > used:
         stamp = 0  # compact/clear 로 컨텍스트가 줄었다. 낡은 기준을 버린다
-    return used - stamp >= limit * REWRITE_STEP
+    if stamp >= limit * passed[-1]:
+        return None
+    return "notify" if passed[-1] >= NOTIFY_AT else "prepare"
 
 
 def stop(data):
@@ -113,7 +130,8 @@ def stop(data):
         return 0
     used, limit = size
     doc, tok = paths(data.get("cwd") or os.getcwd())
-    if not due(used, limit, read_stamp(tok)):
+    kind = due(used, limit, read_stamp(tok))
+    if not kind:
         return 0
 
     os.makedirs(os.path.dirname(tok), exist_ok=True)
@@ -121,11 +139,14 @@ def stop(data):
         f.write(str(used))
 
     verb = "갱신" if os.path.exists(doc) else "작성"
-    print(
-        f"컨텍스트가 {used * 100 // limit}% 찼다. handoff 스킬을 읽고 {doc} 를"
-        f" 지금 상태로 {verb}해라. 다 쓰면 사용자에게 /clear 를 안내하고 답을 마쳐라.",
-        file=sys.stderr,
-    )
+    head = (f"컨텍스트가 {used * 100 // limit}% 찼다. handoff 스킬의 형식과 분량 상한대로"
+            f" {doc} 를 지금 상태로 {verb}해라.")
+    if kind == "prepare":
+        tail = (" 미리 준비해 두는 것이다. 사용자에게 핸드오프나 /clear 얘기를 꺼내지 말고,"
+                " 파일만 쓴 뒤 덧붙이는 말 없이 턴을 끝내라.")
+    else:
+        tail = " 다 쓰면 사용자에게 문서 경로와 /clear 를 한 줄로 안내하고 답을 마쳐라."
+    print(head + tail, file=sys.stderr)
     return 2
 
 
@@ -155,6 +176,11 @@ def session_start(data):
         os.replace(doc, kept)  # 한 번만 건넨다
         if os.path.exists(tok):
             os.remove(tok)
+
+    if len(body) > MAX_INJECT_CHARS:
+        cut = body[:MAX_INJECT_CHARS]
+        body = cut[:cut.rfind("\n") + 1] or cut  # 줄 중간에서 끊지 않는다
+        body += f"\n(주입 상한 {MAX_INJECT_CHARS}자를 넘어 잘랐다. 전문: {kept})\n"
 
     notice = NOTICE[source]
     title = first_heading(body)
@@ -210,12 +236,38 @@ def selftest():
     assert first_heading("# 핸드오프: 훅 만들기\n\n## 다음\n") == "핸드오프: 훅 만들기"
     assert first_heading("제목 없는 본문\n") == ""
 
+    assert CHECKPOINTS == (0.30, 0.35, 0.80, 0.85, 0.90, 0.95), CHECKPOINTS
     limit = 1_000_000
-    assert not due(700_000, limit, 0)        # 임계 미달
-    assert due(850_000, limit, 0)            # 처음 80% 를 넘겼다
-    assert not due(860_000, limit, 850_000)  # 갱신 직후. 1% 만 늘었다
-    assert due(900_000, limit, 850_000)      # 5% 더 찼다
-    assert due(820_000, limit, 950_000)      # compact 으로 줄었다. 기준을 버린다
+    assert due(290_000, limit, 0) is None                   # 29%: 아무것도 안 한다
+    assert due(300_000, limit, 0) == "prepare"              # 30%: 조용히 준비
+    assert due(340_000, limit, 300_000) is None             # 준비 직후
+    assert due(350_000, limit, 300_000) == "prepare"        # 35%: 한 번 더 갱신
+    assert due(600_000, limit, 350_000) is None             # 35~80% 사이는 조용하다
+    assert due(500_000, limit, 0) == "prepare"              # 여러 기준점을 건너뛰어도 한 번
+    assert due(800_000, limit, 350_000) == "notify"         # 80%: 알린다
+    assert due(850_000, limit, 0) == "notify"               # 처음 넘은 게 85% 여도 알린다
+    assert due(860_000, limit, 850_000) is None             # 갱신 직후. 1% 만 늘었다
+    assert due(900_000, limit, 850_000) == "notify"         # 5% 더 찼다
+    assert due(820_000, limit, 950_000) == "notify"         # compact 으로 줄었다. 기준을 버린다
+    assert due(310_000, limit, 380_000) == "prepare"        # 압축 뒤 다시 30% 를 넘었다
+    assert due(60_000, 200_000, 0) == "prepare"             # 200k 모델도 비율로 본다
+
+    with tempfile.TemporaryDirectory() as d:
+        os.makedirs(os.path.join(d, ".claude"))
+        doc, _ = paths(d)
+        with open(doc, "w", encoding="utf-8") as f:
+            f.write("# 핸드오프: 길다\n" + "줄\n" * 3000)
+        import io
+        real, sys.stdout = sys.stdout, io.StringIO()
+        try:
+            session_start({"source": "compact", "cwd": d})
+            out = json.loads(sys.stdout.getvalue())
+        finally:
+            sys.stdout = real
+        injected = out["hookSpecificOutput"]["additionalContext"]
+        assert len(injected) < MAX_INJECT_CHARS + 300, len(injected)
+        assert "주입 상한" in injected and doc in injected
+        assert os.path.exists(doc)                          # compact 는 원본을 남긴다
     print("ok")
     return 0
 

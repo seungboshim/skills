@@ -60,12 +60,15 @@ feature-flow 的 superpowers 集成版本。每个 step 显式调用对应的 su
 
 ### handoff
 
-上下文超过 80% 时生成交接文档,`/clear` 后把文档交给新会话。
+从 100k token 起每隔 50k(也包括空闲压缩阈值和自动压缩窗口 -10、-5 个百分点处)静默准备简短的交接文档 `.claude/handoff.local.md`,从 80% 起才建议 `/clear`。compact 或 `/clear` 后把文档交给新会话。
 
-- 用你整理的文档开始下一个会话,而不是自动摘要 (compact)
-- 每次超过 85、90、95% 都会重写文档,迟一点整理也能留下最新状态
+- 文档控制在 40 行、3,000 字以内,compact 后注入也不会重新占满上下文
+- 准备过程是静默的,只有到 80% 以上才通知用户
+- 超过 80% 后,每次超过 85、90、95% 都会重写文档,迟一点整理也能留下最新状态
+- 离开超过 1 小时、上下文在 100k 以上时回来,会拦下一次提示并建议 `/clear`(缓存已过期);重新发送同一条消息即可继续,`HANDOFF_IDLE_BLOCK=0` 可关闭
+- 钩子的动作记录在 `~/.claude/handoff-events.jsonl`,`python3 hooks/handoff.py audit` 以表格显示指示次数、实际写入率、注入和拦截
 - 用 `/handoff` 随时手动刷新
-- 附带 Stop、SessionStart 钩子,自动检测仅在作为 Claude Code 插件安装时才生效
+- 附带 Stop、SessionStart、UserPromptSubmit 钩子,自动检测仅在作为 Claude Code 插件安装时才生效
 
 ### tailwind-design-system
 

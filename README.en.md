@@ -62,14 +62,16 @@ Post-work documentation ritual — a concise release-note patch note + feature-s
 
 ### handoff
 
-Quietly prepares a short handoff document just before auto-compact (window -10/-5 points, i.e. 30%/35% with a 400k window), and recommends `/clear` from 80%. Hands the document to the next session after compact or `/clear`.
+Quietly prepares a short handoff document from 100k tokens every 50k (also at the idle-compaction threshold and auto-compact window -10/-5 points) into `.claude/handoff.local.md`, and recommends `/clear` from 80%. Hands the document to the next session after compact or `/clear`.
 
 - Keeps the document under 40 lines / 3,000 chars, so injecting it after a compact doesn't refill the context
-- Reads the compact window from env and `autoCompactWindow` settings, assuming 400k when unset; skips preparation when auto-compact is off
+- Reads the compact window from env and `autoCompactWindow` settings, assuming 400k when unset; with auto-compact off, keeps preparing below 80% without the window limit
 - The preparation is silent; the user is only notified at 80% and above
 - Past 80%, rewrites the document every time you cross 85%, 90%, or 95% — a late cleanup still leaves it current
+- If you return after over an hour with 100k+ context, blocks the prompt once and suggests `/clear` (cache expired); resend the same message to continue, or set `HANDOFF_IDLE_BLOCK=0`
+- Logs what the hooks did to `~/.claude/handoff-events.jsonl`; `python3 hooks/handoff.py audit` shows directives, write-through rate, injections and blocks
 - Refreshes on demand via `/handoff`
-- Ships with Stop and SessionStart hooks — automatic detection only works when installed as a Claude Code plugin
+- Ships with Stop, SessionStart and UserPromptSubmit hooks — automatic detection only works when installed as a Claude Code plugin
 
 ### tailwind-design-system
 

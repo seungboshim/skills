@@ -62,14 +62,16 @@ feature-flow の superpowers 統合版。各 step で対応する superpowers �
 
 ### handoff
 
-自動圧縮の直前 (圧縮ウィンドウ -10・-5%p、400k なら 30・35%) に短いハンドオフ文書を静かに用意し、80% からは `/clear` を勧める。compact や `/clear` 後の新しいセッションへ文書を引き渡す。
+100k から 50k 刻み (idle 圧縮のしきい値、圧縮ウィンドウ -10・-5%p を含む) で短いハンドオフ文書 (`.claude/handoff.local.md`) を静かに用意し、80% からは `/clear` を勧める。compact や `/clear` 後の新しいセッションへ文書を引き渡す。
 
 - 文書は 40 行・3,000 字以内。圧縮後に注入してもコンテキストがすぐ埋まらない
-- 圧縮ウィンドウは env と settings の `autoCompactWindow` から読み、なければ 400k とみなす。自動圧縮がオフなら準備をしない
+- 圧縮ウィンドウは env と settings の `autoCompactWindow` から読み、なければ 400k とみなす。自動圧縮がオフならウィンドウの制限なしに 80% 未満で準備する
 - 事前準備はユーザーに知らせない。通知は 80% 以上のときだけ
 - 80% 以降は 85・90・95% を超えるたびに文書を書き直す — 遅れて整理しても最新の状態が残る
+- 1 時間以上離れて 100k 以上のコンテキストで戻ると、プロンプトを一度だけ止めて `/clear` を勧める (キャッシュ失効対策)。同じメッセージを再送すればそのまま続行。`HANDOFF_IDLE_BLOCK=0` で無効
+- フックの動きを `~/.claude/handoff-events.jsonl` に記録し、`python3 hooks/handoff.py audit` で指示回数・実際の作成率・注入・ブロックを表で確認できる
 - `/handoff` で好きなタイミングに手動更新できる
-- Stop・SessionStart フックが同梱されるため、自動検知は Claude Code プラグインとして導入したときのみ動作する
+- Stop・SessionStart・UserPromptSubmit フックが同梱されるため、自動検知は Claude Code プラグインとして導入したときのみ動作する
 
 ### tailwind-design-system
 

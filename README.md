@@ -65,14 +65,16 @@ feature-flow에 [superpowers](https://github.com/obra/superpowers)를 연동한 
 
 ### handoff
 
-자동 압축 직전(압축 창 -10·-5%p, 400k 창이면 30·35%)에 가벼운 핸드오프 문서를 조용히 준비해 두고, 80%부터는 `/clear` 를 권합니다. compact 나 `/clear` 뒤 새 세션에 그 문서를 건넵니다.
+100k부터 50k 간격(idle 압축 임계, 압축 창 -10·-5%p 지점 포함)으로 가벼운 핸드오프 문서(`.claude/handoff.local.md`)를 조용히 준비해 두고, 80%부터는 `/clear` 를 권합니다. compact 나 `/clear` 뒤 새 세션에 그 문서를 건넵니다.
 
 - 문서는 40줄·3,000자 이하로 짧게 씁니다. 압축 뒤 주입만으로 컨텍스트가 차오르지 않습니다.
-- 압축 창은 env 와 settings 의 `autoCompactWindow` 에서 읽고, 못 읽으면 400k 로 봅니다. 자동 압축이 꺼져 있으면 준비 단계를 건너뜁니다.
+- 압축 창은 env 와 settings 의 `autoCompactWindow` 에서 읽고, 못 읽으면 400k 로 봅니다. 자동 압축이 꺼져 있으면 창 제한 없이 80% 아래에서만 준비합니다.
 - 미리 준비하는 단계는 사용자에게 알리지 않습니다. 알림은 80% 이상에서만 냅니다.
 - 80% 뒤로는 85·90·95%를 넘길 때마다 문서를 다시 씁니다. 늦게 정리해도 최신 상태가 남습니다.
+- 1시간 넘게 쉬다 100k 이상 컨텍스트로 돌아오면 프롬프트를 한 번만 막고 `/clear` 를 권합니다 (캐시 만료 대비). 같은 메시지를 다시 보내면 이어가고, `HANDOFF_IDLE_BLOCK=0` 으로 끕니다.
+- 훅이 한 일을 `~/.claude/handoff-events.jsonl` 에 남기고, `python3 hooks/handoff.py audit` 으로 지시 횟수·실제 작성 비율·주입·막기를 표로 봅니다.
 - `/handoff`로 원하는 시점에 직접 갱신할 수 있습니다.
-- Stop·SessionStart 훅이 함께 설치되므로, 자동 감지는 Claude Code 플러그인으로 설치할 때만 동작합니다.
+- Stop·SessionStart·UserPromptSubmit 훅이 함께 설치되므로, 자동 감지는 Claude Code 플러그인으로 설치할 때만 동작합니다.
 
 ### tailwind-design-system
 

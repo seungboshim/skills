@@ -107,8 +107,8 @@
     {
       "name": "handoff",
       "source": "./skills/handoff",
-      "description": "Context handoff before /clear — quietly prepares a short handoff doc just before auto-compact (window -10/-5 points), notifies and rewrites it from 80% every 5%, and hands it to the next session on SessionStart with a visible notice. Ships Stop + SessionStart hooks.",
-      "version": "1.2.0",
+      "description": "Context handoff before /clear — quietly prepares a short handoff doc from 100k tokens every 50k (plus the idle-compaction threshold and auto-compact window -10/-5 points), notifies and rewrites it from 80% every 5%, hands it to the next session on SessionStart with a visible notice, and once suggests /clear when you return after an hour away with a big context. Ships Stop + SessionStart + UserPromptSubmit hooks. Doc lives at .claude/handoff.local.md.",
+      "version": "1.3.0",
       "author": {
         "name": "seungboshim"
       },

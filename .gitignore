@@ -4,6 +4,4 @@ docs/
 __pycache__/
 
 # handoff 스킬이 세션마다 만드는 파일
-.claude/handoff.md
-.claude/handoff.md.done
-.claude/handoff.tok
+.claude/handoff.local*

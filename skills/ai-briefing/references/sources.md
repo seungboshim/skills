@@ -1,6 +1,6 @@
 # 출처 3층
 
-층마다 역할이 다르다. 공식으로 사실을 확정하고, 보도로 공식 전 단계를 잡고, 커뮤니티로 반응과 조합 팁을 얻는다. URL 은 바뀔 수 있으니 404 면 검색으로 현재 주소를 찾고, 이 파일을 고친다.
+역할이 다르다. **커뮤니티가 급상승 주제를 발굴하고**(스크립트로 넓게 수집 후 `trend.py`), 공식·보도 층이 그 주제를 확인하고 등급을 정한다. 공식 층은 커뮤니티가 아직 말하지 않은 큰 발표를 훑는 데도 쓴다. URL 은 바뀔 수 있으니 404 면 검색으로 현재 주소를 찾고, 이 파일을 고친다.
 
 ## 1. 공식 (등급: 확인)
 
@@ -28,19 +28,19 @@
 
 검색어 예: `testingcatalog Claude`, `testingcatalog Codex`, `AINews smol.ai December 2026`, `new model stealth LMArena`.
 
-## 3. 커뮤니티 (등급: 소문)
+## 3. 커뮤니티 (등급: 소문. 급상승 발굴의 출발점)
 
-반응·후기·조합 팁을 얻는 곳이다. 여기서 본 것은 공식이나 보도로 확인되기 전까지 소문이다.
+여기서 본 것은 공식이나 보도로 확인되기 전까지 소문이다.
 
 | 출처 | 어디 | 방법 |
 |---|---|---|
-| X | 검색 도구로 | `Claude Code tips`, `Codex CLI`, `Gemini Antigravity orchestrator`, `stealth model`, 새 모델 이름. 로그인 없이는 직접 못 읽는다 |
-| Hacker News | https://news.ycombinator.com , https://hn.algolia.com/api/v1/search_by_date?query=claude%20code&tags=story | Algolia API 는 JSON 이라 `curl` 로 받기 쉽다. 점수 100 넘는 글 위주 |
-| Reddit | https://www.reddit.com/r/ClaudeAI/top/?t=week , r/codex , r/ChatGPTCoding , r/LocalLLaMA | `.json` 을 붙이면 막힐 때가 많다. 검색 도구로 `site:reddit.com/r/ClaudeAI` 를 쓴다 |
-| 디시 AI 활용 마이너갤 | https://gall.dcinside.com/mgallery/board/lists/?id=ai_utilize (개념글은 `&exception_mode=recommend`) | `scripts/fetch_community.py` |
-| 펨코 AI 게시판 | https://www.fmkorea.com/index.php?mid=ai | `scripts/fetch_community.py`. 막히면 브라우저 도구로 대체 |
+| 디시 AI 활용 마이너갤 | https://gall.dcinside.com/mgallery/board/lists/?id=ai_utilize (개념글 `&exception_mode=recommend`, 페이지 `&page=N`) | `scripts/fetch_community.py`. 24시간 약 45페이지, 하루 2천 건 안팎 |
+| 펨코 AI 게시판 | https://www.fmkorea.com/index.php?mid=ai (`&page=N`) | 같은 스크립트. 하루 약 11페이지. **요청이 몰리면 HTTP 430 으로 막힌다.** 막히면 멈추고 브라우저 도구로 대체하거나 "수집 못 함" |
+| Hacker News | Algolia API `https://hn.algolia.com/api/v1/search_by_date?query=...&tags=story&numericFilters=created_at_i>TS` | 같은 스크립트가 AI 키워드 여러 개로 받는다 |
+| Reddit | r/ClaudeAI, r/ClaudeCode, r/codex, r/OpenAI, r/LocalLLaMA | **비로그인 `.json` 은 403, RSS 는 404 로 막혔다(2026-12-14 실측).** 검색 도구로 `site:reddit.com/r/ClaudeAI` 등을 쓴다 |
+| X | 검색 도구로 | 새 모델 이름, `Claude Code tips`, `Codex CLI`, `stealth model`. 로그인 없이는 직접 못 읽는다 |
 
-디시·펨코는 한국 사용자의 한도 체감, 스텔스 모델 의심, 가격 반응이 빨리 올라온다. 글 제목에서 단서를 잡으면 그 주제를 공식·보도 층에서 다시 검색해 등급을 올릴 수 있는지 본다. 광고·잡담이 많아서 제목만 보고 판단하기 어려우면 조회·추천이 높은 것부터 본문을 연다.
+디시·펨코는 한국 사용자의 한도 체감, 스텔스 모델 의심, 가격 반응이 빨리 올라온다. 제목에서 주제를 잡으면 그 주제를 공식·보도 층에서 다시 검색해 등급을 올릴 수 있는지 본다. 광고·잡담이 많으니 `trend.py` 가 뽑은 대표 글(추천·조회·댓글 순)의 본문을 열어 확인한다.
 
 ## 수집 팁
 

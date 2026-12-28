@@ -65,7 +65,7 @@
 | 카드 안 옅은 면, 입력 | 14–16px |
 | 버튼, 칩, 세그먼트 | 알약(`9999px`). 알약은 이 셋에만 |
 
-안쪽 radius 를 바깥 radius 에서 padding 만큼 빼는 동심 규칙은 `make-interfaces-feel-better`.
+안쪽 radius 를 바깥 radius 에서 padding 만큼 빼는 동심 규칙은 `better-ui`.
 
 ## 그림자
 

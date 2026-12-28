@@ -85,7 +85,7 @@ metadata:
 | 무엇 | 어디로 |
 |---|---|
 | 화면 설계·비평·감사 전반 | `impeccable` |
-| 동심 radius, 광학 정렬, 아이콘 굵기, 이미지 외곽선 같은 마감 | `make-interfaces-feel-better` |
+| 동심 radius, 광학 정렬, 아이콘 굵기, 이미지 외곽선 같은 마감 | `better-ui` |
 | 한국어 줄바꿈·폰트 스택·크기 단계의 세부, 라이트·다크 전환 구현 | `korean-landing` |
 | 테마 색이 안 들어간 중립 그림자 유틸리티 | `beautiful-shadows` |
 | 스크롤 등장, 안무, 이징 세부 | `animation-systems` |

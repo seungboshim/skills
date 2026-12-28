@@ -51,7 +51,7 @@ metadata:
 | 장식과 과장 카피 걷어내기 | `kill-ai-slop` |
 | 랜딩 섹션 구성 패턴 | `ui-ux-pro-max` |
 | Tailwind 토큰 구현 | `tailwind-design-system` |
-| 컴포넌트 마감 디테일 | `make-interfaces-feel-better` |
+| 컴포넌트 마감 디테일 | `better-ui` |
 | 인터랙션이 주인공인 장면(포스터 워드마크, 작업 벽, 조작형 데모)과 그 모션 범위 | `creative-web` |
 
 같은 규칙을 두 군데 적어두면 한쪽이 낡는다. 그래서 위 열은 각자 스킬에

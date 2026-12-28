@@ -34,7 +34,7 @@ metadata:
 - 글에 조작형 설명 도구를 넣는 경우
 
 쓰지 않는 경우: 가입 전환이 목적인 절제된 제품 랜딩(`korean-landing` + `impeccable`),
-제품 UI 안의 호버·토스트 같은 미세 모션(`make-interfaces-feel-better`,
+제품 UI 안의 호버·토스트 같은 미세 모션(`better-ui`,
 `animation-systems`), 정적 화면을 영상으로 내보내기.
 
 ## 흐름
@@ -110,7 +110,7 @@ metadata:
 | 서체·색 인격과 정적 디자인 방향 | `frontend-design` |
 | 화면 설계와 다듬기 전반 | `impeccable` |
 | 커브·시간·연출 순서의 일반 원리 | `animation-systems` |
-| 버튼·호버 같은 컴포넌트 마감 | `make-interfaces-feel-better` |
+| 버튼·호버 같은 컴포넌트 마감 | `better-ui` |
 | 템플릿 같은 장식과 과장 카피 걷어내기 | `kill-ai-slop` |
 
 `korean-landing`의 모션 기본값(`opacity`·`transform`만)과 "장식용 그림자·분리선 쓰지

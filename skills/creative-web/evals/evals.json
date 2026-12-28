@@ -75,7 +75,7 @@
     {
       "id": 7,
       "prompt": "이 설정 페이지 토글 버튼 애니메이션 좀 자연스럽게 다듬어줘.",
-      "expected_output": "creative-web을 부르지 않는다. 제품 UI 안의 미세 모션은 make-interfaces-feel-better나 animation-systems가 맡는다.",
+      "expected_output": "creative-web을 부르지 않는다. 제품 UI 안의 미세 모션은 better-ui나 animation-systems가 맡는다.",
       "files": [],
       "expectations": [
         "creative-web 스킬을 부르지 않는다",

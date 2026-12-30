@@ -56,9 +56,10 @@ seen 은 **주제 단위**다. id = `주제슬러그|대표URL`(예: `gemini-orc
 python3 -I <이 스킬 폴더>/scripts/fetch_community.py > "${AI_BRIEFING_HOME:-$HOME/Projects/personal/ai-briefing}/fetch.json"
 ```
 
-디시 에활갤(최근 24시간을 덮을 때까지 약 45페이지, 하루 2천 건 안팎), 개념글 1~3페이지, Hacker News(AI 키워드)를 받는다. 약 1분이 걸린다. 옵션은 `--hours N`, `--delay`. 결과는 `id, source, title, url, posted_at, views, recommends, comments` 의 JSON 배열이다. 실패한 출처는 stderr 에 사유가 남고 나머지는 계속된다.
+디시 에활갤 일반 목록(최대 10페이지, 약 500건. 24시간이 아니라 최근 몇 시간만 덮는다), 개념글 최대 3페이지, Hacker News(AI 키워드, 최근 24시간)를 받는다. 디시 요청 사이에 4~10초를 무작위로 쉬어 보통 1분 30초 안팎, 길어도 170초에 끝난다. 명령 실행 제한 시간은 200초 이상으로 둔다. 옵션은 `--hours N`, `--dc-max-pages`, `--delay-min`, `--delay-max`. 요청량을 줄인 값이니 늘려서 돌리지 않는다. 결과는 `id, source, title, url, posted_at, views, recommends, comments` 의 JSON 배열이다. 실패한 출처는 stderr 에 사유가 남고 나머지는 계속된다.
 
-- 차단(403/429/430, 빈 페이지)이면 스크립트가 거기서 멈춘다. 더 두드리지 않는다.
+- 차단(403/429/430, 빈 페이지)이면 스크립트가 거기서 멈춘다. 더 두드리지 않는다. 디시 일반이 차단되면 개념글도 요청하지 않는다.
+- **디시가 막히면 브라우저·검색 도구·`curl` 로 대신 긁지 않는다.** "수집 못 함: 디시" 로 적는다. 4단계의 디시 본문 열기도 하지 않는다.
 - **Reddit 은 스크립트로 못 받는다**(비로그인 JSON 403, RSS 404). 검색 도구로 `site:reddit.com/r/ClaudeAI`, r/codex, r/ClaudeCode, r/OpenAI, r/LocalLLaMA 를 최근 1~2일로 찾아 대표 글만 본다.
 - X 는 로그인 없이 못 읽는다. 검색 도구로 보충하고, 안 걸리면 건너뛴다.
 
@@ -68,7 +69,7 @@ python3 -I <이 스킬 폴더>/scripts/fetch_community.py > "${AI_BRIEFING_HOME:
 python3 -I <이 스킬 폴더>/scripts/trend.py "${AI_BRIEFING_HOME:-$HOME/Projects/personal/ai-briefing}/fetch.json"
 ```
 
-`fetch.json` 은 쓰고 나면 지워도 된다(원본은 `posts.jsonl` 에 합쳐진다). 글을 데이터 폴더의 `posts.jsonl` 에 합치고(id 중복 제거), 제목의 유니그램·바이그램을 세어 후보 40개를 JSON 으로 낸다. 후보마다 24시간 글 수, 지난 7일 하루 평균(`baseline_per_day`), 배수(`ratio`, `null` 은 신규), 출처 목록, 대표 글 5개가 있다. 출력의 `baseline_note` 가 "기준선 없음" 이면 순위는 글 수만 반영한 것이다.
+`fetch.json` 은 쓰고 나면 지워도 된다(원본은 `posts.jsonl` 에 합쳐진다). 글을 데이터 폴더의 `posts.jsonl` 에 합치고(id 중복 제거), 제목의 유니그램·바이그램을 세어 후보 40개를 JSON 으로 낸다. 후보마다 24시간 글 수(디시는 그중 최근 몇 시간치), 지난 7일의 비율을 오늘 수집량에 맞춘 "평소라면 나올 건수"(`baseline_per_day`), 배수(`ratio`, `null` 은 신규), 출처 목록, 대표 글 5개가 있다. 출력의 `baseline_note` 가 "기준선 없음" 이면 순위는 글 수만 반영한 것이다.
 
 후보 숫자는 용어 단위라 한 주제가 여러 용어로 쪼개져 나온다. **모델이 후보를 주제로 묶는다**: 같은 이야기의 동의어·한영 표기·바이그램을 합친다(예: "네온"/"neon"/"gemini 4 neon"). 상시 단어("gpt", "사용량", "code")는 특정 사건이 아니라 평소 대화일 수 있으니, 대표 글을 열어 구체적 사건이 있는지 본다. 없으면 버린다. 정치·밈·홍보·AI 무관 잡담도 버린다.
 

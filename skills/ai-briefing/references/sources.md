@@ -34,7 +34,7 @@
 
 | 출처 | 어디 | 방법 |
 |---|---|---|
-| 디시 AI 활용 마이너갤 | https://gall.dcinside.com/mgallery/board/lists/?id=ai_utilize (개념글 `&exception_mode=recommend`, 페이지 `&page=N`) | `scripts/fetch_community.py`. 24시간 약 45페이지, 하루 2천 건 안팎 |
+| 디시 AI 활용 마이너갤 | https://gall.dcinside.com/mgallery/board/lists/?id=ai_utilize (개념글 `&exception_mode=recommend`, 페이지 `&page=N`) | `scripts/fetch_community.py`. 일반 최대 10페이지(약 500건, 최근 몇 시간)와 개념글 최대 3페이지. 막히면 브라우저로 대체하지 않고 "수집 못 함" |
 | Hacker News | Algolia API `https://hn.algolia.com/api/v1/search_by_date?query=...&tags=story&numericFilters=created_at_i>TS` | 같은 스크립트가 AI 키워드 여러 개로 받는다 |
 | Reddit | r/ClaudeAI, r/ClaudeCode, r/codex, r/OpenAI, r/LocalLLaMA | **비로그인 `.json` 은 403, RSS 는 404 로 막혔다(2026-12-14 실측).** 검색 도구로 `site:reddit.com/r/ClaudeAI` 등을 쓴다 |
 | X | 검색 도구로 | 새 모델 이름, `Claude Code tips`, `Codex CLI`, `stealth model`. 로그인 없이는 직접 못 읽는다 |

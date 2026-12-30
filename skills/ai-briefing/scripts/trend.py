@@ -4,6 +4,8 @@
 사용: python3 trend.py [fetch.json]      (파일 생략 시 stdin)
 데이터 폴더: ${AI_BRIEFING_HOME:-$HOME/Projects/personal/ai-briefing}/posts.jsonl 에 글 단위로 합친다
   (id 중복은 최신 값으로 덮어씀, RETAIN_DAYS 넘은 글은 정리).
+배수는 출처별 비율로 낸다. 수집량이 날마다 달라도(상한, 차단) 틀어지지 않게, 평소 그 출처 글 중 용어가 나온
+비율 x 오늘 그 출처 글 수를 "평소라면 나올 건수"(baseline_per_day)로 삼는다.
 출력(stdout JSON): {"baseline_days", "baseline_note", "now", "candidates":[...상위 TOP_N...]}
 후보 항목: term, count_24h, baseline_per_day, ratio(None=기준선 없음/신규), sources, score, posts(대표 5개)
 """
@@ -136,16 +138,19 @@ def main():
         base_days = min(BASE_DAYS, (recent_start - min(older)).total_seconds() / 86400)
 
     recent = defaultdict(list)
-    base_count = defaultdict(int)
+    base_count = defaultdict(lambda: defaultdict(int))  # 용어 -> 출처 -> 글 수
+    recent_total, base_total = defaultdict(int), defaultdict(int)  # 출처별 전체 글 수
     for p in posts.values():
         t = datetime.fromisoformat(p["posted_at"])
         ts = terms(p["title"])
         if t >= recent_start:
+            recent_total[p["source"]] += 1
             for w in ts:
                 recent[w].append(p)
         elif t >= base_start:
+            base_total[p["source"]] += 1
             for w in ts:
-                base_count[w] += 1
+                base_count[w][p["source"]] += 1
 
     use_ratio = base_days >= MIN_BASE_DAYS
     cands = []
@@ -154,7 +159,9 @@ def main():
         if n < MIN_COUNT:
             continue
         srcs = sorted({p["source"] for p in ps})
-        per_day = base_count[w] / base_days if use_ratio else None
+        # 평소 비율 x 오늘 수집량. 오늘 0건인 출처(차단)는 0 을 보태므로 기준에서 빠진다.
+        per_day = sum(c * recent_total.get(s, 0) / base_total[s]
+                      for s, c in base_count.get(w, {}).items()) if use_ratio else None
         if use_ratio:
             ratio = None if per_day == 0 else n / per_day
             if ratio is not None and ratio < MIN_RATIO:

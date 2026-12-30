@@ -1,7 +1,7 @@
 ---
 name: ai-briefing
 description: >-
-  최근 AI 커뮤니티(디시 에활갤, 펨코, Hacker News, X, Reddit)에서 갑자기 여러 글이 올라와 언급되는 "급상승 주제"를
+  최근 AI 커뮤니티(디시 에활갤, Hacker News, X, Reddit)에서 갑자기 여러 글이 올라와 언급되는 "급상승 주제"를
   자동으로 뽑아 주제별로 정리하고, 공식 발표(모델 출시·요금/한도 변경·Claude Code·Codex·Gemini·Antigravity
   changelog)와 대조해 확인/보도/소문 등급을 붙여 "~가 나옴 → ~조합이 좋다더라 → 함 써보셈" 톤으로 짧게
   브리핑하는 스킬. "AI 이슈 브리핑", "요즘 AI 뭐 나왔어", "AI 뉴스", "요즘 뭐가 핫해", "새 모델 나왔어?",
@@ -56,9 +56,9 @@ seen 은 **주제 단위**다. id = `주제슬러그|대표URL`(예: `gemini-orc
 python3 -I <이 스킬 폴더>/scripts/fetch_community.py > "${AI_BRIEFING_HOME:-$HOME/Projects/personal/ai-briefing}/fetch.json"
 ```
 
-디시 에활갤(최근 24시간을 덮을 때까지 약 45페이지, 하루 2천 건 안팎), 개념글 1~3페이지, 펨코 AI 게시판, Hacker News(AI 키워드)를 받는다. 약 1분이 걸린다. 옵션은 `--hours N`, `--delay`. 결과는 `id, source, title, url, posted_at, views, recommends, comments` 의 JSON 배열이다. 실패한 출처는 stderr 에 사유가 남고 나머지는 계속된다.
+디시 에활갤(최근 24시간을 덮을 때까지 약 45페이지, 하루 2천 건 안팎), 개념글 1~3페이지, Hacker News(AI 키워드)를 받는다. 약 1분이 걸린다. 옵션은 `--hours N`, `--delay`. 결과는 `id, source, title, url, posted_at, views, recommends, comments` 의 JSON 배열이다. 실패한 출처는 stderr 에 사유가 남고 나머지는 계속된다.
 
-- 차단(403/429/430, 빈 페이지)이면 스크립트가 거기서 멈춘다. 더 두드리지 않는다. 펨코는 요청 과다(430)로 막히기 쉽다. 막히면 그 출처는 빼고 가되, 브라우저 도구가 있으면 대체하고, 없으면 `## 전체` 끝에 "수집 못 함: 펨코" 라고 적는다.
+- 차단(403/429/430, 빈 페이지)이면 스크립트가 거기서 멈춘다. 더 두드리지 않는다.
 - **Reddit 은 스크립트로 못 받는다**(비로그인 JSON 403, RSS 404). 검색 도구로 `site:reddit.com/r/ClaudeAI`, r/codex, r/ClaudeCode, r/OpenAI, r/LocalLLaMA 를 최근 1~2일로 찾아 대표 글만 본다.
 - X 는 로그인 없이 못 읽는다. 검색 도구로 보충하고, 안 걸리면 건너뛴다.
 
@@ -162,6 +162,7 @@ python3 -I <이 스킬 폴더>/scripts/trend.py "${AI_BRIEFING_HOME:-$HOME/Proje
 
 ## 지킬 것과 이유
 
+- **fmkorea.com 에는 스크립트·브라우저·웹 검색 도구 어느 것으로도 접속하지 않는다(자동화 차단으로 소유자가 2026-12-30 에 끔).** 검색 결과나 `trend.py` 대표 글에 그 주소가 있어도 열지 않는다.
 - **소문을 사실처럼 쓰지 않는다.** 읽고 모델 배정을 바꿀 수 있어서, 잘못 올린 소문이 설정을 틀어 놓는다. 등급은 빼지 않는다.
 - **글 하나가 아니라 여러 글이 신호다.** 대표 글을 열어 보면 같은 얘기가 맞는지 확인한다. 제목이 겹쳐도 다른 얘기일 수 있다.
 - **날짜와 링크를 붙인다.** 링크가 없으면 확인을 못 하고, 날짜가 없으면 옛 소식을 새것으로 오해한다.

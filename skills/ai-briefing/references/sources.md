@@ -35,15 +35,15 @@
 | 출처 | 어디 | 방법 |
 |---|---|---|
 | 디시 AI 활용 마이너갤 | https://gall.dcinside.com/mgallery/board/lists/?id=ai_utilize (개념글 `&exception_mode=recommend`, 페이지 `&page=N`) | `scripts/fetch_community.py`. 24시간 약 45페이지, 하루 2천 건 안팎 |
-| 펨코 AI 게시판 | https://www.fmkorea.com/index.php?mid=ai (`&page=N`) | 같은 스크립트. 하루 약 11페이지. **요청이 몰리면 HTTP 430 으로 막힌다.** 막히면 멈추고 브라우저 도구로 대체하거나 "수집 못 함" |
 | Hacker News | Algolia API `https://hn.algolia.com/api/v1/search_by_date?query=...&tags=story&numericFilters=created_at_i>TS` | 같은 스크립트가 AI 키워드 여러 개로 받는다 |
 | Reddit | r/ClaudeAI, r/ClaudeCode, r/codex, r/OpenAI, r/LocalLLaMA | **비로그인 `.json` 은 403, RSS 는 404 로 막혔다(2026-12-14 실측).** 검색 도구로 `site:reddit.com/r/ClaudeAI` 등을 쓴다 |
 | X | 검색 도구로 | 새 모델 이름, `Claude Code tips`, `Codex CLI`, `stealth model`. 로그인 없이는 직접 못 읽는다 |
 
-디시·펨코는 한국 사용자의 한도 체감, 스텔스 모델 의심, 가격 반응이 빨리 올라온다. 제목에서 주제를 잡으면 그 주제를 공식·보도 층에서 다시 검색해 등급을 올릴 수 있는지 본다. 광고·잡담이 많으니 `trend.py` 가 뽑은 대표 글(추천·조회·댓글 순)의 본문을 열어 확인한다.
+디시는 한국 사용자의 한도 체감, 스텔스 모델 의심, 가격 반응이 빨리 올라온다. 제목에서 주제를 잡으면 그 주제를 공식·보도 층에서 다시 검색해 등급을 올릴 수 있는지 본다. 광고·잡담이 많으니 `trend.py` 가 뽑은 대표 글(추천·조회·댓글 순)의 본문을 열어 확인한다.
 
 ## 수집 팁
 
+- fmkorea.com 에는 스크립트·브라우저·웹 검색 도구 어느 것으로도 접속하지 않는다(자동화 차단으로 소유자가 2026-12-30 에 끔).
 - 검색 결과 날짜를 확인한다. 옛 글이 새 글처럼 나온다.
 - 같은 사건이 여러 출처에 있으면 가장 공식에 가까운 하나를 대표로 쓰고 나머지는 보조 링크로 둔다.
 - 로그인·유료 벽·차단으로 못 읽은 출처는 읽은 척하지 말고 "수집 못 함"으로 기록한다.
